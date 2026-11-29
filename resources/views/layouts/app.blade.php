@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? 'JualanInsight' }} — Dashboard Penjualan</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <a class="logo" href="{{ route('home') }}">Jualan<span>Insight</span></a>
+        <nav>
+            @auth
+                <a href="{{ route('home') }}">Dashboard</a>
+                <a href="{{ route('insights') }}">Insight Otomatis</a>
+                <a href="{{ route('products.index') }}">Produk</a>
+                <a href="{{ route('sales.index') }}">Transaksi</a>
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}">Admin</a>
+                @endif
+                <span class="nama">{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
+                <form class="inline" method="POST" action="{{ route('logout') }}">@csrf
+                    <button type="submit" class="link">Keluar</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Masuk</a>
+                <a href="{{ route('register') }}">Daftar</a>
+            @endauth
+        </nav>
+    </div>
+</header>
+<main>
+    @if(session('sukses'))<div class="alert sukses">{{ session('sukses') }}</div>@endif
+    @if($errors->any())
+        <div class="alert error"><strong>Periksa lagi isian Anda:</strong>
+            <ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+        </div>
+    @endif
+    @yield('content')
+</main>
+<footer>
+    JualanInsight — Dashboard monitoring penjualan toko. Insight dihitung otomatis dari data penjualan (berbasis aturan, bukan model AI eksternal). Data seed adalah simulasi 90 hari.
+</footer>
+</body>
+</html>

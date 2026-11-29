@@ -1,0 +1,93 @@
+@extends('layouts.app')
+
+@section('content')
+<h1>Dashboard Penjualan</h1>
+<p class="meta">Ringkasan penjualan toko — semua angka dihitung dari data transaksi di database.</p>
+
+<div class="tabs">
+    @foreach([7, 30, 90] as $p)
+        <a href="{{ route('home', ['periode' => $p, 'kategori' => $kategori]) }}" class="{{ $days === $p ? 'aktif' : '' }}">{{ $p }} hari terakhir</a>
+    @endforeach
+    <a href="{{ route('insights', ['periode' => $days]) }}" class="btn kecil">Lihat Insight Otomatis →</a>
+</div>
+
+<form class="filter kartu" method="GET" action="{{ route('home') }}">
+    <input type="hidden" name="periode" value="{{ $days }}">
+    <div>
+        <label for="kategori">Kategori (grafik saja)</label>
+        <select name="kategori" id="kategori" onchange="this.form.submit()">
+            <option value="">Semua kategori</option>
+            @foreach($kategoris as $k)
+                <option value="{{ $k }}" {{ $kategori === $k ? 'selected' : '' }}>{{ $k }}</option>
+            @endforeach
+        </select>
+    </div>
+    @if($kategori)
+        <div><a class="btn ghost kecil" href="{{ route('home', ['periode' => $days]) }}">Hapus filter</a></div>
+    @endif
+</form>
+
+<div class="stat">
+    <div class="kartu"><div class="label">Omzet hari ini</div><div class="angka">Rp{{ number_format($ringkasan['omzet_hari_ini'], 0, ',', '.') }}</div></div>
+    <div class="kartu"><div class="label">Omzet 7 hari</div><div class="angka">Rp{{ number_format($ringkasan['omzet_7_hari'], 0, ',', '.') }}</div></div>
+    <div class="kartu"><div class="label">Omzet 30 hari</div><div class="angka">Rp{{ number_format($ringkasan['omzet_30_hari'], 0, ',', '.') }}</div></div>
+    <div class="kartu"><div class="label">Transaksi ({{ $days }} hari)</div><div class="angka">{{ $ringkasan['total_transaksi'] }}</div></div>
+    <div class="kartu"><div class="label">Rata-rata / transaksi</div><div class="angka">Rp{{ number_format($ringkasan['rata_per_transaksi'], 0, ',', '.') }}</div></div>
+    <div class="kartu"><div class="label">Produk terlaris ({{ $days }} hari)</div><div class="angka" style="font-size:1.1rem">{{ $ringkasan['produk_terlaris']?->nama ?? '—' }}</div><div class="meta">{{ $ringkasan['produk_terlaris_qty'] }} pcs terjual</div></div>
+</div>
+
+<div class="kartu">
+    <h2 style="margin-top:0">Tren omzet harian — {{ $days }} hari terakhir{{ $kategori ? " (kategori: $kategori)" : '' }}</h2>
+    @php
+        $maks = max(1, collect($tren)->max('omzet'));
+        $lebar = count($tren) * 20;
+    @endphp
+    <div class="chart">
+        <svg viewBox="0 0 {{ $lebar }} 210" width="{{ $lebar }}" height="210" role="img" aria-label="Grafik batang omzet harian">
+            <line x1="0" y1="180" x2="{{ $lebar }}" y2="180" stroke="#e5e7eb" />
+            @foreach($tren as $i => $hari)
+                @php $tinggi = $hari['omzet'] > 0 ? max(2, round($hari['omzet'] / $maks * 170)) : 0; @endphp
+                <rect x="{{ $i * 20 + 3 }}" y="{{ 180 - $tinggi }}" width="14" height="{{ $tinggi }}" fill="#1d4ed8" rx="2">
+                    <title>{{ \Carbon\Carbon::parse($hari['tanggal'])->format('d M Y') }}: Rp{{ number_format($hari['omzet'], 0, ',', '.') }}</title>
+                </rect>
+            @endforeach
+            <text x="0" y="200" font-size="11" fill="#6b7280">{{ \Carbon\Carbon::parse($tren[0]['tanggal'])->format('d M') }}</text>
+            <text x="{{ $lebar - 40 }}" y="200" font-size="11" fill="#6b7280">{{ \Carbon\Carbon::parse($tren[count($tren) - 1]['tanggal'])->format('d M') }}</text>
+            <text x="0" y="12" font-size="11" fill="#6b7280">Tertinggi: Rp{{ number_format($maks, 0, ',', '.') }}</text>
+        </svg>
+    </div>
+    <p class="meta">Arahkan kursor ke batang untuk melihat omzet per hari. Grafik dibuat dari data transaksi (SVG murni, tanpa library luar).</p>
+</div>
+
+<div class="grid">
+    <div class="kartu">
+        <h2 style="margin-top:0">Produk terlaris ({{ $days }} hari)</h2>
+        <table>
+            <tr><th>Produk</th><th>Terjual</th><th>Omzet</th></tr>
+            @forelse($terlaris as $t)
+                <tr>
+                    <td><a href="{{ route('products.show', $t['produk']) }}">{{ $t['produk']->nama }}</a></td>
+                    <td>{{ $t['qty'] }} pcs</td>
+                    <td>Rp{{ number_format($t['omzet'], 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="3">Belum ada penjualan pada periode ini.</td></tr>
+            @endforelse
+        </table>
+    </div>
+    <div class="kartu">
+        <h2 style="margin-top:0">Produk paling lambat ({{ $days }} hari)</h2>
+        <table>
+            <tr><th>Produk</th><th>Terjual</th><th>Stok</th></tr>
+            @foreach($lambat as $l)
+                <tr>
+                    <td><a href="{{ route('products.show', $l['produk']) }}">{{ $l['produk']->nama }}</a></td>
+                    <td>{{ $l['qty'] }} pcs</td>
+                    <td>{{ $l['produk']->stok }} pcs</td>
+                </tr>
+            @endforeach
+        </table>
+        <p class="meta">Produk dengan penjualan paling sedikit pada periode ini — kandidat untuk dicek di halaman Insight.</p>
+    </div>
+</div>
+@endsection

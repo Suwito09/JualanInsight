@@ -1,0 +1,50 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SaleController;
+use Illuminate\Support\Facades\Route;
+
+// Auth.
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Verifikasi email (mail driver log — link muncul di storage/logs/laravel.log).
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [AuthController::class, 'showVerifyNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verify'])->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1')->name('verification.send');
+});
+
+// Semua fitur di bawah ini butuh login + email terverifikasi (toko tunggal).
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('home');
+    Route::get('/insight', [DashboardController::class, 'insights'])->name('insights');
+
+    Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/produk/tambah', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/produk', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/produk/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/produk/{product}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/produk/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('/produk/{product}/toggle-aktif', [ProductController::class, 'toggleAktif'])->name('products.toggleAktif');
+    Route::get('/produk/{product}', [ProductController::class, 'show'])->name('products.show');
+
+    Route::get('/transaksi', [SaleController::class, 'index'])->name('sales.index');
+    Route::get('/transaksi/tambah', [SaleController::class, 'create'])->name('sales.create');
+    Route::post('/transaksi', [SaleController::class, 'store'])->name('sales.store');
+    Route::get('/transaksi/export.csv', [SaleController::class, 'exportCsv'])->name('sales.exportCsv');
+
+    // Admin.
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/audit', [AdminController::class, 'auditLogs'])->name('audit');
+    });
+});
