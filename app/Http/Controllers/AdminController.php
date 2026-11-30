@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\Store;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
@@ -15,14 +17,23 @@ class AdminController extends Controller
             'totalUser' => User::count(),
             'totalProduk' => Product::count(),
             'totalTransaksi' => Sale::count(),
-            'logTerbaru' => AuditLog::with('user')->latest()->limit(20)->get(),
+            'logTerbaru' => AuditLog::with(['user', 'store'])->latest()->limit(20)->get(),
         ]);
     }
 
-    public function auditLogs()
+    /** Hari 4 SaaS: log audit bisa difilter per toko (?toko={id}). */
+    public function auditLogs(Request $request)
     {
+        $tokoId = $request->query('toko');
+        $q = AuditLog::with(['user', 'store'])->latest();
+        if ($tokoId) {
+            $q->where('store_id', $tokoId);
+        }
+
         return view('admin.audit', [
-            'logs' => AuditLog::with('user')->latest()->paginate(30),
+            'logs' => $q->paginate(30)->withQueryString(),
+            'tokos' => Store::orderBy('nama')->get(),
+            'tokoId' => $tokoId ? (int) $tokoId : null,
         ]);
     }
 }

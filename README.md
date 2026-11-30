@@ -58,6 +58,20 @@ Dashboard menampilkan banner "Lanjutkan onboarding" selama belum lengkap.
 Admin tidak punya toko, jadi diarahkan kembali ke dashboard bila membuka
 `/onboarding`.
 
+## Keamanan Antar-Toko — Hari 4 (30 Nov 2026)
+
+Audit log dicatat per toko: `audit_logs.store_id` (migrasi
+`2026_11_30_000003`, backfill dari toko si pelaku; null = kejadian admin
+platform). `AuditLog::record()` mengisi `store_id` dari toko pengguna,
+kecuali akses yang ditolak — dicatat ke toko yang datanya coba dibuka
+(`akses_ditolak`). Halaman admin `/admin/audit` bisa difilter per toko
+(`?toko={id}`) dan menampilkan kolom toko. Admin platform boleh MELIHAT
+data semua toko, tapi TIDAK BOLEH menulis: tambah/edit/hapus/nonaktifkan
+produk dan catat transaksi oleh admin ditolak 403 (sebelumnya tambah
+produk oleh admin diam-diam memakai toko pertama). Percobaan membuka
+produk atau menjual produk toko lain ditolak 403 dan dicatat di audit
+log toko korban.
+
 ## Fitur
 
 - **Dashboard** — kartu ringkasan (omzet hari ini, 7 hari, 30 hari, total
@@ -143,11 +157,12 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-34 test, 144 assertions — `tests/Feature/DashboardTest.php`,
+38 test, 167 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
 `tests/Feature/ProductTest.php`,
 `tests/Feature/StoreIsolationTest.php`,
-`tests/Feature/OnboardingTest.php`. Terakhir lulus semua pada
+`tests/Feature/OnboardingTest.php`,
+`tests/Feature/AuditPerTokoTest.php`. Terakhir lulus semua pada
 30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,

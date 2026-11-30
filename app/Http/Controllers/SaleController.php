@@ -73,8 +73,14 @@ class SaleController extends Controller
 
         $product = Product::findOrFail($data['product_id']);
 
+        // Hari 4 SaaS: admin tidak boleh mencatat transaksi ke toko mana pun.
+        if ($request->user()->isAdmin()) {
+            abort(403, 'Admin platform tidak bisa mencatat transaksi toko.');
+        }
+
         // Hari 1-2 SaaS: tidak boleh menjual produk toko lain.
-        if (! $request->user()->isAdmin() && $product->store_id !== $request->user()->store_id) {
+        if ($product->store_id !== $request->user()->store_id) {
+            AuditLog::record($request->user(), 'akses_ditolak', "Mencoba menjual produk {$product->nama} milik toko lain.", $product->store_id);
             abort(403, 'Produk ini milik toko lain.');
         }
 

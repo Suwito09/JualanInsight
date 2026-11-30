@@ -10,14 +10,28 @@ class ProductController extends Controller
 {
     /**
      * Hari 1-2 SaaS: tolak akses ke produk toko lain (403), bukan cuma
-     * sembunyikan dari daftar. Admin platform boleh melihat semua toko.
+     * sembunyikan dari daftar. Admin platform boleh MELIHAT semua toko.
+     * Hari 4 SaaS: admin TIDAK BOLEH menulis ke data toko (tambah/edit/
+     * hapus/nonaktifkan) — itu urusan owner toko itu sendiri. Percobaan
+     * akses yang ditolak dicatat di audit log toko yang datanya dibuka.
      */
     private function authorizeProduct(Request $request, Product $product): void
     {
         $user = $request->user();
         if (! $user->isAdmin() && $product->store_id !== $user->store_id) {
+            AuditLog::record($user, 'akses_ditolak', "Mencoba membuka produk {$product->nama} milik toko lain.", $product->store_id);
             abort(403, 'Produk ini milik toko lain.');
         }
+    }
+
+    /** Tulis ke produk: hanya owner toko pemilik produk; admin ditolak. */
+    private function authorizeProductWrite(Request $request, Product $product): void
+    {
+        $user = $request->user();
+        if ($user->isAdmin()) {
+            abort(403, 'Admin platform tidak bisa mengubah produk toko.');
+        }
+        $this->authorizeProduct($request, $product);
     }
 
     private function storeId(Request $request): ?int
@@ -85,7 +99,12 @@ class ProductController extends Controller
             'stok' => 'required|integer|min:0',
         ]);
 
-        $storeId = $this->storeId($request) ?? \App\Models\Store::first()?->id;
+        // Hari 4 SaaS: admin tidak punya toko dan tidak boleh menambah
+        // produk ke toko orang lain (sebelumnya diam-diam memakai toko pertama).
+        if ($request->user()->isAdmin()) {
+            abort(403, 'Admin platform tidak bisa menambah produk ke toko.');
+        }
+        $storeId = $this->storeId($request);
         if (! $storeId) {
             abort(403, 'Akun ini belum punya toko. Daftar dulu sebagai pemilik toko.');
         }
@@ -99,14 +118,14 @@ class ProductController extends Controller
 
     public function edit(Product $product, Request $request)
     {
-        $this->authorizeProduct($request, $product);
+        $this->authorizeProductWrite($request, $product);
 
         return view('products.edit', ['product' => $product]);
     }
 
     public function update(Request $request, Product $product)
     {
-        $this->authorizeProduct($request, $product);
+        $this->authorizeProductWrite($request, $product);
         $data = $request->validate([
             'nama' => 'required|string|max:120',
             'kategori' => 'required|string|max:50',
@@ -129,7 +148,7 @@ class ProductController extends Controller
      */
     public function destroy(Request $request, Product $product)
     {
-        $this->authorizeProduct($request, $product);
+        $this->authorizeProductWrite($request, $product);
         if ($product->punyaRiwayat()) {
             return back()->withErrors([
                 'hapus' => "Produk {$product->nama} tidak bisa dihapus karena sudah ada riwayat penjualan. Nonaktifkan saja supaya tidak muncul lagi di tambah transaksi, riwayatnya tetap tersimpan.",
@@ -146,7 +165,7 @@ class ProductController extends Controller
     /** Alihkan status aktif/nonaktif. Riwayat penjualan produk tetap ada. */
     public function toggleAktif(Request $request, Product $product)
     {
-        $this->authorizeProduct($request, $product);
+        $this->authorizeProductWrite($request, $product);
         $product->update(['aktif' => ! $product->aktif]);
         $aksi = $product->aktif ? 'aktifkan_produk' : 'nonaktifkan_produk';
         $kata = $product->aktif ? 'diaktifkan kembali' : 'dinonaktifkan';
