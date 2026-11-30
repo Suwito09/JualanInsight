@@ -70,6 +70,9 @@ class AuthController extends Controller
             ]);
             $user->update(['store_id' => $store->id]);
 
+            // Hari 3 SaaS: toko baru langsung dapat 5 produk contoh.
+            Store::seedContohProduk($store);
+
             return [$user, $store];
         });
 

@@ -17,6 +17,33 @@ class Store extends Model
     public const PLAN_TRIAL = 'trial';
     public const PLAN_PRO = 'pro';
 
+    /**
+     * Hari 3 SaaS: 5 produk contoh untuk toko baru yang daftar.
+     * Harga sama dengan katalog demo; stok awal wajar untuk warung kecil.
+     * Bukan 12 produk seed lama — toko baru mulai dari yang paling laku saja.
+     */
+    public const CONTOH_PRODUK = [
+        ['nama' => 'Beras Premium 5 kg', 'kategori' => 'Sembako', 'harga' => 62500, 'stok' => 20],
+        ['nama' => 'Minyak Goreng 2 L', 'kategori' => 'Sembako', 'harga' => 38000, 'stok' => 12],
+        ['nama' => 'Gula Pasir 1 kg', 'kategori' => 'Sembako', 'harga' => 17500, 'stok' => 10],
+        ['nama' => 'Mie Instan', 'kategori' => 'Makanan', 'harga' => 4000, 'stok' => 24],
+        ['nama' => 'Air Mineral 600 ml', 'kategori' => 'Minuman', 'harga' => 4000, 'stok' => 24],
+    ];
+
+    /** Buat 5 produk contoh untuk toko ini (dipanggil saat register). */
+    public static function seedContohProduk(Store $store): void
+    {
+        foreach (self::CONTOH_PRODUK as $p) {
+            Product::create([
+                'store_id' => $store->id,
+                'nama' => $p['nama'],
+                'kategori' => $p['kategori'],
+                'harga' => $p['harga'],
+                'stok' => $p['stok'],
+            ]);
+        }
+    }
+
     protected $fillable = ['nama', 'telepon', 'owner_id', 'status', 'plan', 'trial_ends_at'];
 
     protected $attributes = ['status' => self::STATUS_TRIAL, 'plan' => self::PLAN_TRIAL];

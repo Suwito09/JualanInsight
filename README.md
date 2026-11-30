@@ -45,6 +45,19 @@ Migrasi `2026_11_30_000002` memindahkan produk lama ke satu toko "Toko Demo"
 supaya data lama tidak hilang. Status trial belum memblokir apa pun —
 pembekuan & pembayaran baru di Hari 8–10 rencana SaaS.
 
+## Onboarding — Hari 3 (30 Nov 2026)
+
+Toko baru yang daftar langsung dapat 5 produk contoh (Beras Premium 5 kg,
+Minyak Goreng 2 L, Gula Pasir 1 kg, Mie Instan, Air Mineral 600 ml —
+`Store::seedContohProduk`, dipanggil dari `AuthController::register`),
+bukan 12 produk seed demo. Halaman `/onboarding` memandu 3 langkah —
+produk siap, catat penjualan pertama, lihat insight pertama — semuanya
+dihitung langsung dari data toko (`OnboardingService::langkah`, tanpa kolom
+baru; langkah 3 baru selesai kalau sudah ada transaksi DAN ada insight).
+Dashboard menampilkan banner "Lanjutkan onboarding" selama belum lengkap.
+Admin tidak punya toko, jadi diarahkan kembali ke dashboard bila membuka
+`/onboarding`.
+
 ## Fitur
 
 - **Dashboard** — kartu ringkasan (omzet hari ini, 7 hari, 30 hari, total
@@ -130,10 +143,11 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-30 test, 114 assertions — `tests/Feature/DashboardTest.php`,
+34 test, 144 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
 `tests/Feature/ProductTest.php`,
-`tests/Feature/StoreIsolationTest.php`. Terakhir lulus semua pada
+`tests/Feature/StoreIsolationTest.php`,
+`tests/Feature/OnboardingTest.php`. Terakhir lulus semua pada
 30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,

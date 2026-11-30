@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\InsightService;
+use App\Services\OnboardingService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -33,7 +34,13 @@ class DashboardController extends Controller
             $tren = $this->trenPerKategori($days, $kategori, $storeId);
         }
 
-        return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat'));
+        // Hari 3 SaaS: banner onboarding untuk owner yang belum selesai.
+        $onboarding = null;
+        if (! $request->user()->isAdmin() && $request->user()->store) {
+            $onboarding = OnboardingService::langkah($request->user()->store);
+        }
+
+        return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat', 'onboarding'));
     }
 
     public function insights(Request $request)

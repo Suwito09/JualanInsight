@@ -4,6 +4,13 @@
 <h1>Dashboard Penjualan</h1>
 <p class="meta">Ringkasan penjualan toko — semua angka dihitung dari data transaksi di database.</p>
 
+@if(! empty($onboarding) && ! $onboarding['lengkap'])
+    <div class="kartu">
+        <strong>Mulai berjualan dalam 2 menit</strong> — {{ $onboarding['selesai'] }} dari {{ $onboarding['total'] }} langkah onboarding selesai.
+        <a class="btn kecil" href="{{ route('onboarding') }}" style="margin-left:8px">Lanjutkan onboarding →</a>
+    </div>
+@endif
+
 <div class="tabs">
     @foreach([7, 30, 90] as $p)
         <a href="{{ route('home', ['periode' => $p, 'kategori' => $kategori]) }}" class="{{ $days === $p ? 'aktif' : '' }}">{{ $p }} hari terakhir</a>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::get('/insight', [DashboardController::class, 'insights'])->name('insights');
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding');
 
     Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
     Route::get('/produk/tambah', [ProductController::class, 'create'])->name('products.create');
