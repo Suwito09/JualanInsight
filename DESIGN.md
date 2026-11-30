@@ -4,7 +4,9 @@ Arah desain dari referensi pilihan pemilik: beranda Trello (diamati 30 Nov 2026)
 Bukan untuk meniru Trello, tapi mengambil bahasanya: bersih, tegas, ramah.
 
 > Reading this as: landing + dashboard SaaS untuk pemilik warung/toko kelontong,
-> dalam bahasa visual Trello yang bersih, dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+> dalam bahasa visual Trello yang bersih, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+> MOTION naik dari 1 ke 2 pada 30 Nov 2026 karena pemilik minta tampilan
+> lebih animatif: animasi masuk yang halus dan satu gerakan latar yang pelan.
 
 ## Identitas
 
@@ -36,7 +38,14 @@ Bukan untuk meniru Trello, tapi mengambil bahasanya: bersih, tegas, ramah.
 - Kartu: putih, sudut membulat ringan, bayangan lembut secukupnya.
   Alasan: bayangan menandai elevasi, bukan membuat semua elemen melayang.
 - Hero: dua kolom (teks kiri, visual kanan). Visualnya adalah produk nyata
-  (tangkapan layar dashboard), bukan ilustrasi generik.
+  (kartu contoh produk dari data seed), bukan ilustrasi generik.
+- Latar hero: foto asli lorong buah dan sayur di toko kelontong (Ella,
+  Unsplash, photo-1653222470894) dengan lapisan biru tua rata di atasnya
+  supaya teks putih tetap terbaca; fotonya bergerak sangat pelan (ken-burns
+  24 detik). Alasan: foto nyata memberi suasana warung tanpa mengarang visual.
+- Gerakan: animasi masuk hero (naik 0,6 detik), section muncul halus saat
+  digulir (IntersectionObserver), tombol naik 1px saat hover. Semua gerakan
+  mati bila pengguna memilih reduced-motion.
 - Section bergantian putih dan abu-abu muda; SATU section biru besar saja
   sebagai momen penegas. Alasan: variasi ritme tanpa kehilangan ketenangan.
 
@@ -52,4 +61,5 @@ Bukan untuk meniru Trello, tapi mengambil bahasanya: bersih, tegas, ramah.
 
 - ENERGY 2 (seimbang: judul tegas, keseluruhan tenang).
 - RHYTHM 2 (section bervariasi secukupnya: hero 2 kolom, section biru, 3 kolom).
-- MOTION 1 (hanya hover; tanpa animasi berulang).
+- MOTION 2 (animasi masuk + reveal saat gulir + satu ken-burns pelan di hero;
+  tanpa animasi berulang yang cepat atau berkedip).

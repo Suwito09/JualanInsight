@@ -44,8 +44,8 @@ form.inline { display: inline; }
 label { display: block; font-weight: 600; font-size: .92rem; margin: 14px 0 5px; }
 input, select, textarea { width: 100%; padding: 12px 14px; border: 1px solid #dfe1e6; border-radius: var(--radius); font: inherit; background: #fff; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--biru); box-shadow: 0 0 0 3px rgba(12, 102, 228, .15); }
-button, .btn { display: inline-block; background: var(--biru); color: #fff; border: none; padding: 12px 24px; border-radius: var(--radius); font: inherit; font-weight: 700; cursor: pointer; }
-button:hover, .btn:hover { background: var(--biru-tua); text-decoration: none; }
+button, .btn { display: inline-block; background: var(--biru); color: #fff; border: none; padding: 12px 24px; border-radius: var(--radius); font: inherit; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .15s ease, box-shadow .15s ease; }
+button:hover, .btn:hover { background: var(--biru-tua); text-decoration: none; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(12, 102, 228, .28); }
 .btn.ghost { background: #fff; color: var(--biru); border: 1px solid var(--biru); }
 .btn.ghost:hover { background: #f4f8ff; }
 .btn.bahaya { background: var(--merah); }
@@ -79,8 +79,22 @@ thead th, th { color: var(--muted); font-size: .85rem; text-transform: uppercase
 .tabs a { padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--garis); background: #fff; color: var(--teks); font-weight: 600; }
 .tabs a:hover { text-decoration: none; border-color: var(--biru); }
 .tabs a.aktif { background: var(--biru); color: #fff; border-color: transparent; }
-.hero { background: var(--biru); color: #fff; border-radius: var(--radius-hero); padding: 44px 40px; margin-bottom: 32px; }
-.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; }
+.hero { position: relative; overflow: hidden; background: var(--biru-tua); color: #fff; border-radius: var(--radius-hero); padding: 44px 40px; margin-bottom: 32px; }
+/* Foto latar: lorong buah dan sayur di toko kelontong, oleh Ella di Unsplash.
+   Lapisan foto bergerak sangat pelan (ken-burns); di atasnya lapisan biru
+   gelap rata supaya teks putih tetap terbaca (kontras dihitung dari biru tua). */
+.hero::before { content: ""; position: absolute; inset: 0; background-image: url("https://images.unsplash.com/photo-1653222470894-f0c46e707ae4?ixid=M3w2OTEyOTF8MHwxfGFsbHx8fHx8fHx8fDE3OTIzNjE2MTB8&ixlib=rb-4.1.0&w=1600&h=1200&q=85&auto=format,compress&fm=webp"); background-size: cover; background-position: center; animation: kenburns 24s ease-in-out infinite alternate; }
+.hero::after { content: ""; position: absolute; inset: 0; background: rgba(7, 71, 166, .88); }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; }
+.hero-grid > div:first-child { animation: naik .6s ease both; }
+.hero-grid .contoh-kartu { animation: naik .6s ease .15s both; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes naik { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+/* Reveal saat digulir: hanya aktif bila JS jalan (class js di <html>).
+   Tanpa JS, konten tetap terlihat. */
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+.js .reveal.terlihat { opacity: 1; transform: translateY(0); }
+.kredit-foto { position: relative; z-index: 1; margin: 24px 0 0; font-size: .78rem; color: rgba(255, 255, 255, .85); text-align: right; }
 .hero h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 12px; color: #fff; }
 .hero p { color: #fff; font-size: 1.05rem; max-width: 560px; }
 .hero .btn { background: #fff; color: var(--biru-tua); }

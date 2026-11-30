@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'JualanInsight' }}: Dashboard Penjualan</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <div id="memuat" aria-hidden="true"></div>
@@ -19,6 +20,22 @@ document.addEventListener('click', function (e) {
         document.getElementById('memuat').classList.add('aktif');
     }
 });
+// Reveal saat digulir: section muncul halus begitu masuk layar.
+// Elemen yang tidak sempat diamati tetap terlihat (tanpa class js,
+// CSS tidak menyembunyikan apa pun).
+(function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || !els.length) {
+        els.forEach(function (el) { el.classList.add('terlihat'); });
+        return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('terlihat'); io.unobserve(en.target); }
+        });
+    }, { threshold: 0.1 });
+    els.forEach(function (el) { io.observe(el); });
+})();
 </script>
 <header>
     <div class="wrap">

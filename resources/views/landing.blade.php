@@ -21,10 +21,11 @@
             <p class="keterangan">Lima produk contoh ini otomatis dibuat saat toko baru daftar, supaya langsung bisa dicoba.</p>
         </div>
     </div>
+    <p class="kredit-foto">Foto latar: Ella / Unsplash</p>
 </section>
 
-<h2>Kenapa warung butuh ini?</h2>
-<ul class="daftar">
+<h2 class="reveal">Kenapa warung butuh ini?</h2>
+<ul class="daftar reveal">
     <li>
         <h3>Catatan kertas hilang</h3>
         <p>Nota tercecer, tulisan tidak terbaca, omzet akhir bulan cuma kira-kira. Semua penjualan tersimpan rapi dan bisa diekspor ke CSV kapan saja.</p>
@@ -39,8 +40,8 @@
     </li>
 </ul>
 
-<h2>3 fitur utama</h2>
-<div class="fitur-utama">
+<h2 class="reveal">3 fitur utama</h2>
+<div class="fitur-utama reveal">
     <div class="kartu">
         <h3>1. Dashboard penjualan</h3>
         <p>Semua angka toko dalam satu layar, dihitung langsung dari transaksi yang dicatat.</p>
@@ -56,8 +57,8 @@
     </div>
 </div>
 
-<h2>Harga</h2>
-<div class="grid">
+<h2 class="reveal">Harga</h2>
+<div class="grid reveal">
     <div class="kartu">
         <h3>Trial, gratis 14 hari</h3>
         <p class="harga">Rp0</p>
@@ -70,8 +71,8 @@
     </div>
 </div>
 
-<p style="text-align:center; margin-top: 28px;">
+<p class="reveal" style="text-align:center; margin-top: 28px;">
     <a class="btn" href="{{ route('register') }}">Coba 14 Hari Gratis</a>
 </p>
-<p class="meta" style="text-align:center">Punya toko kelontong, warung sembako, atau toko ATK? JualanInsight dibuat untukmu.</p>
+<p class="meta reveal" style="text-align:center">Punya toko kelontong, warung sembako, atau toko ATK? JualanInsight dibuat untukmu.</p>
 @endsection
