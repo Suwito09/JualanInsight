@@ -15,10 +15,12 @@
 <div id="memuat" aria-hidden="true"></div>
 <header>
     <div class="wrap">
-        <a class="logo" href="{{ route('home') }}"><span class="dotmark">Rp</span><span>Jualan<em>Insight</em></span></a>
+        <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}"><span class="dotmark">Rp</span><span>Jualan<em>Insight</em></span></a>
         <nav>
             @auth
+                @if(! auth()->user()->isAdmin())
                 <a href="{{ route('home') }}">Dashboard</a>
+                @endif
                 <a href="{{ route('insights') }}">Insight Otomatis</a>
                 <a href="{{ route('products.index') }}">Produk</a>
                 <a href="{{ route('sales.index') }}">Transaksi</a>
@@ -50,7 +52,7 @@
 </main>
 <footer>
     <div class="foot">
-        <a class="logo" href="{{ route('home') }}" style="font-size:1.05rem"><span class="dotmark" style="width:30px;height:30px;font-size:.7rem">Rp</span><span>Jualan<em>Insight</em></span></a>
+        <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}" style="font-size:1.05rem"><span class="dotmark" style="width:30px;height:30px;font-size:.7rem">Rp</span><span>Jualan<em>Insight</em></span></a>
         <span>Dashboard penjualan untuk warung dan toko kelontong.</span>
         <span>© 2026 JualanInsight</span>
     </div>

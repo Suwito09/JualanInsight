@@ -24,6 +24,31 @@ class DashboardTest extends TestCase
         return User::where('email', 'owner@demo.local')->firstOrFail();
     }
 
+    private function admin(): User
+    {
+        return User::where('email', 'admin@demo.local')->firstOrFail();
+    }
+
+    public function test_admin_dashboard_dialihkan_ke_dashboard_bos(): void
+    {
+        $this->actingAs($this->admin())->get('/dashboard')
+            ->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_nav_admin_tidak_menampilkan_link_dashboard(): void
+    {
+        $this->actingAs($this->admin())->get('/admin')
+            ->assertOk()
+            ->assertDontSee('href="' . route('home') . '"', false);
+    }
+
+    public function test_nav_owner_tetap_menampilkan_link_dashboard(): void
+    {
+        $this->actingAs($this->owner())->get('/dashboard')
+            ->assertOk()
+            ->assertSee('href="' . route('home') . '"', false);
+    }
+
     public function test_guest_tidak_bisa_akses_dashboard(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

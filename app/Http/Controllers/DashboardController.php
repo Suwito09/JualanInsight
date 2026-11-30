@@ -8,14 +8,20 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    /** store_id pengguna login; null = admin platform (lihat semua toko). */
+    /** store_id pengguna login (dashboard ini khusus owner). */
     private function storeId(Request $request): ?int
     {
-        return $request->user()->isAdmin() ? null : $request->user()->store_id;
+        return $request->user()->store_id;
     }
 
     public function index(Request $request)
     {
+        // Dashboard toko (stok/omzet pemilik) tidak ada di menu admin:
+        // admin langsung diarahkan ke dashboard bos (/admin).
+        if ($request->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $days = (int) $request->query('periode', 30);
         if (! in_array($days, [7, 30, 90], true)) {
             $days = 30;
