@@ -8,6 +8,7 @@
     <input type="email" name="email" id="email" value="{{ old('email') }}" required>
     @include('auth._bidang-password', ['id' => 'password', 'name' => 'password', 'label' => 'Password'])
     <p><button type="submit">Masuk</button></p>
+    <p class="meta"><a href="{{ route('password.request') }}">Lupa kata sandi?</a></p>
     @if($untukAdmin ?? false)
         <p class="meta">Login khusus pemilik startup. Pemilik toko login lewat domain utama.</p>
     @else

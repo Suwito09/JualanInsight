@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Email atur ulang kata sandi berbahasa Indonesia.
+        ResetPassword::toMailUsing(function ($notifiable, $url) {
+            return (new MailMessage)
+                ->subject('Atur Ulang Kata Sandi — JualanInsight')
+                ->greeting('Halo!')
+                ->line('Kami menerima permintaan untuk mengatur ulang kata sandi akun JualanInsight kamu.')
+                ->action('Atur Ulang Kata Sandi', $url)
+                ->line('Tautan ini berlaku 60 menit. Kalau kamu tidak meminta ini, abaikan saja email ini.')
+                ->salutation('Salam, Tim JualanInsight');
+        });
     }
 }

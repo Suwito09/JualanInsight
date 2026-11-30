@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OnboardingController;
@@ -22,6 +23,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/lupa-password', [PasswordResetController::class, 'mintaForm'])->name('password.request');
+    Route::post('/lupa-password', [PasswordResetController::class, 'kirimTautan'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'aturForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'atur'])->middleware('throttle:5,1')->name('password.update');
     Route::post('/demo-login', [AuthController::class, 'demoLogin'])->middleware('throttle:5,1')->name('demo.login');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
