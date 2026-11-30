@@ -20,6 +20,7 @@ class OnboardingTest extends TestCase
             'email' => 'baru@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
+            'setuju_syarat' => '1',
             'nama_toko' => 'Warung Baru Jaya',
         ])->assertRedirect(route('verification.notice'));
 

@@ -20,6 +20,7 @@ class RegisterGmailTest extends TestCase
             'email' => $email,
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
+            'setuju_syarat' => '1',
         ]);
     }
 

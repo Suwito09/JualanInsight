@@ -72,6 +72,7 @@ class StoreIsolationTest extends TestCase
             'email' => 'budi@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'setuju_syarat' => '1',
         ])->assertRedirect('/email/verify');
 
         $user = User::where('email', 'budi@gmail.com')->firstOrFail();
@@ -90,6 +91,7 @@ class StoreIsolationTest extends TestCase
             'email' => 'sari@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'setuju_syarat' => '1',
         ])->assertRedirect('/email/verify');
 
         $user = User::where('email', 'sari@gmail.com')->firstOrFail();

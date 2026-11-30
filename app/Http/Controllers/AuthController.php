@@ -102,8 +102,11 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'nama_toko' => 'nullable|string|max:120',
             'telepon' => 'nullable|string|max:20',
+            // Syarat & Ketentuan v1.0 (1 Des 2026): wajib dicentang.
+            'setuju_syarat' => 'accepted',
         ], [
             'email.regex' => 'Pendaftaran hanya menerima alamat Gmail (@gmail.com).',
+            'setuju_syarat.accepted' => 'Anda harus membaca dan menyetujui Syarat & Ketentuan untuk mendaftar.',
         ]);
 
         [$user, $store] = DB::transaction(function () use ($data) {
@@ -112,6 +115,7 @@ class AuthController extends Controller
                 'email' => strtolower($data['email']),
                 'password' => Hash::make($data['password']),
                 'role' => 'owner',
+                'terms_accepted_at' => now(),
             ]);
 
             $store = Store::create([
@@ -132,7 +136,7 @@ class AuthController extends Controller
 
         event(new Registered($user));
         Auth::login($user);
-        AuditLog::record($user, 'registrasi', "Akun owner baru: {$user->email}. Toko dibuat: {$store->nama} (trial 14 hari).");
+        AuditLog::record($user, 'registrasi', "Akun owner baru: {$user->email}. Toko dibuat: {$store->nama} (trial 14 hari). Menyetujui Syarat & Ketentuan v1.0.");
         return redirect()->route('verification.notice');
     }
 

@@ -94,6 +94,26 @@ data kedua.
 - Kasir hanya untuk owner; admin tidak bisa (403), toko dibekukan
   tidak bisa bayar. Pencatatan manual tetap ada untuk koreksi/hutang.
 
+## Syarat & Ketentuan v1.0 (1 Des 2026)
+
+Dokumen legal seperti perusahaan profesional, ditulis Bahasa
+Indonesia, halaman publik `/syarat-ketentuan` (tautan di footer).
+Isinya mengikuti perilaku aplikasi yang sebenarnya: trial 14 hari
+(maks 50 produk, 1 pengguna), Pro Rp49.000/bulan (tanpa batas produk,
+maks 3 pengguna), bayar lewat Midtrans, pengingat H-3/H-1, toko telat
+1-2 hari lalu dibekukan >=3 hari (data tetap bisa dilihat, tidak bisa
+tambah penjualan), data milik pengguna dan tidak dijual, batas tanggung
+jawab maksimal 1 bulan biaya langganan, hukum Indonesia dengan
+Pengadilan Negeri Surabaya.
+
+- Form daftar wajib mencentang "Saya sudah membaca dan menyetujui
+  Syarat & Ketentuan" (checkbox `setuju_syarat`, tautan buka tab baru).
+  Validasi server `accepted`; tanpa centang, pendaftaran ditolak.
+- Waktu persetujuan dicatat di `users.terms_accepted_at` dan di audit
+  log aksi `registrasi` ("Menyetujui Syarat & Ketentuan v1.0").
+- Halaman syarat memakai gaya Pasar: ringkasan bahasa sederhana di
+  kartu kuning, pasal bernomor dengan judul serif hijau.
+
 ## Yang TIDAK dipakai
 
 - Statistik dan testimoni palsu; angka hanya dari data nyata atau fakta paket.

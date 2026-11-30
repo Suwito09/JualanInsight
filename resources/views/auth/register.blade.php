@@ -15,6 +15,10 @@
     <p class="meta">Hanya alamat Gmail (@gmail.com) yang diterima.</p>
     @include('auth._bidang-password', ['id' => 'password', 'name' => 'password', 'label' => 'Password (min. 8 karakter)'])
     @include('auth._bidang-password', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'label' => 'Ulangi password'])
+    <label class="setuju">
+        <input type="checkbox" name="setuju_syarat" value="1" {{ old('setuju_syarat') ? 'checked' : '' }} required>
+        <span>Saya sudah membaca dan menyetujui <a href="{{ route('syarat-ketentuan') }}" target="_blank" rel="noopener">Syarat &amp; Ketentuan</a> JualanInsight.</span>
+    </label>
     <p><button type="submit">Daftar</button></p>
     <p class="meta">Pendaftaran ini khusus untuk pemilik toko.</p>
 </form>

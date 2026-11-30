@@ -15,7 +15,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const ROLES = ['admin', 'owner'];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'store_id'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'store_id', 'terms_accepted_at'];
 
     protected $attributes = ['role' => 'owner', 'is_active' => true];
 
@@ -25,6 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];

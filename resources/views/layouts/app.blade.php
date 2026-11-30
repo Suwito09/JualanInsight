@@ -56,6 +56,7 @@
     <div class="foot">
         <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}" style="font-size:1.05rem"><img src="{{ asset('img/logo-jualaninsight.png') }}" alt="Logo JualanInsight" class="logo-gambar" style="width:30px;height:30px"><span>Jualan<em>Insight</em></span></a>
         <span>Dashboard penjualan untuk warung dan toko kelontong.</span>
+        <a href="{{ route('syarat-ketentuan') }}">Syarat &amp; Ketentuan</a>
         <span>© 2026 JualanInsight</span>
     </div>
 </footer>

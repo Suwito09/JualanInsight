@@ -27,6 +27,7 @@ class AlurTest extends TestCase
             'email' => 'alur@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
+            'setuju_syarat' => '1',
             'nama_toko' => 'Warung Alur Jaya',
         ])->assertRedirect(route('verification.notice'));
 
@@ -116,6 +117,7 @@ class AlurTest extends TestCase
             'email' => 'ganda@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
+            'setuju_syarat' => '1',
         ])->assertRedirect(route('verification.notice'));
 
         // Keluar dulu: pengguna login tidak bisa membuka form daftar
@@ -127,6 +129,7 @@ class AlurTest extends TestCase
             'email' => 'ganda@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
+            'setuju_syarat' => '1',
         ])->assertSessionHasErrors('email');
 
         $this->assertSame(1, User::where('email', 'ganda@gmail.com')->count());
@@ -140,6 +143,7 @@ class AlurTest extends TestCase
             'email' => 'login@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
+            'setuju_syarat' => '1',
         ]);
         $this->post('/logout');
 

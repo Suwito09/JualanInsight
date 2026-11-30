@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KasirController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Route;
 
 // Hari 6-7 SaaS: landing publik di root; pengguna login dialihkan ke dashboard.
 Route::get('/', [LandingController::class, 'show'])->name('landing');
+
+// Syarat & Ketentuan v1.0 (1 Des 2026): halaman publik, ditautkan dari
+// footer dan wajib dicentang sebelum mendaftar.
+Route::get('/syarat-ketentuan', [LegalController::class, 'syaratKetentuan'])->name('syarat-ketentuan');
 
 // Hari 8-9 SaaS: webhook Midtrans (tanpa login, tanpa CSRF — signature diverifikasi).
 Route::post('/webhook/midtrans', [SubscriptionController::class, 'webhook'])->name('midtrans.webhook');

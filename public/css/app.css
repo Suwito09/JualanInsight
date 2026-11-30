@@ -55,6 +55,18 @@ h3 { margin: 0 0 6px; font-weight: 700; }
 .grid .kartu { margin-bottom: 0; transition: transform .2s ease, box-shadow .2s ease; }
 .grid .kartu:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -14px rgba(31, 42, 29, .4); }
 .meta { color: var(--muted); font-size: .92rem; margin: 2px 0; }
+/* Persetujuan Syarat & Ketentuan di form daftar: checkbox di kiri,
+   teks di kanan (bukan label blok seperti field lain). */
+label.setuju { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .92rem; line-height: 1.5; margin: 18px 0 4px; }
+label.setuju input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+/* Halaman Syarat & Ketentuan: judul pasal serif hijau, ringkasan
+   dengan latar kuning seperti stiker. */
+.syarat h1 { font-family: "Fraunces", Georgia, serif; }
+.syarat .kartu h2 { font-family: "Fraunces", Georgia, serif; color: var(--hijau-tua); font-size: 1.25rem; margin: 22px 0 6px; }
+.syarat .kartu h2:first-child { margin-top: 0; }
+.syarat .kartu p { margin: 6px 0; line-height: 1.65; }
+.syarat .kartu.ringkasan { background: var(--kuning-tint); border: 2px solid var(--ink); }
+.label-seksi { font-family: "JetBrains Mono", monospace; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--oranye); margin: 0 0 4px; }
 .harga { font-size: 1.6rem; font-weight: 800; color: var(--hijau); margin: 10px 0 4px; letter-spacing: -.02em; }
 .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: .8rem; font-weight: 700; }
 .badge.baik { background: var(--hijau-tint); color: var(--hijau-tua); }
