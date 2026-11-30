@@ -86,4 +86,22 @@ class InsightTest extends TestCase
     {
         $this->actingAs($this->owner())->get('/insight')->assertOk()->assertSee('Insight Otomatis dari Data');
     }
+
+    /**
+     * Regresi 30 Nov 2026: strftime() hanya ada di SQLite — dashboard
+     * live (MySQL) 500. Ekspresi MySQL harus pakai DAYOFWEEK/HOUR.
+     */
+    public function test_ekspresi_hari_dan_jam_mysql_tanpa_strftime(): void
+    {
+        $this->assertSame('DAYOFWEEK(sold_at) - 1', InsightService::ekspresiHari('mysql'));
+        $this->assertSame('HOUR(sold_at)', InsightService::ekspresiJam('mysql'));
+        $this->assertStringNotContainsString('strftime', InsightService::ekspresiHari('mysql'));
+        $this->assertStringNotContainsString('strftime', InsightService::ekspresiJam('mysql'));
+    }
+
+    public function test_ekspresi_hari_dan_jam_sqlite_tetap_strftime(): void
+    {
+        $this->assertStringContainsString("strftime('%w'", InsightService::ekspresiHari('sqlite'));
+        $this->assertStringContainsString("strftime('%H'", InsightService::ekspresiJam('sqlite'));
+    }
 }

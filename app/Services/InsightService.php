@@ -68,6 +68,24 @@ class InsightService
         return $q;
     }
 
+    /**
+     * Ekspresi SQL untuk hari dalam seminggu (0=Minggu..6=Sabtu) dan jam
+     * (0-23) dari kolom sold_at, sesuai driver database.
+     *
+     * Awas: strftime() hanya ada di SQLite — di server live (MySQL) query
+     * ini meledak 500 (kejadian 30 Nov 2026, dashboard admin). MySQL pakai
+     * DAYOFWEEK() (1=Minggu..7=Sabtu, jadi dikurangi 1) dan HOUR().
+     */
+    public static function ekspresiHari(string $driver): string
+    {
+        return $driver === 'mysql' ? 'DAYOFWEEK(sold_at) - 1' : "strftime('%w', sold_at)";
+    }
+
+    public static function ekspresiJam(string $driver): string
+    {
+        return $driver === 'mysql' ? 'HOUR(sold_at)' : "CAST(strftime('%H', sold_at) AS INTEGER)";
+    }
+
     /** Kartu ringkasan dashboard. Semua angka dihitung dari database. */
     public static function ringkasan(int $days, ?int $storeId = null): array
     {
@@ -211,10 +229,11 @@ class InsightService
         }
 
         // --- 3. Hari & jam tersibuk ---
-        $perHari = self::salesQuery($storeId)->select(DB::raw("strftime('%w', sold_at) as hari"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
+        $driver = DB::connection()->getDriverName();
+        $perHari = self::salesQuery($storeId)->select(DB::raw(self::ekspresiHari($driver).' as hari'), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
             ->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
             ->groupBy('hari')->orderByDesc('omzet')->get();
-        $perJam = self::salesQuery($storeId)->select(DB::raw("CAST(strftime('%H', sold_at) AS INTEGER) as jam"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
+        $perJam = self::salesQuery($storeId)->select(DB::raw(self::ekspresiJam($driver).' as jam'), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
             ->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
             ->groupBy('jam')->orderByDesc('omzet')->get();
         $namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
