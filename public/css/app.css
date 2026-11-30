@@ -66,7 +66,11 @@ h3 { margin: 0 0 6px; font-weight: 700; }
 .badge.nonaktif { background: var(--surface-2); color: var(--muted); }
 form.inline { display: inline; }
 label { display: block; font-weight: 600; font-size: .92rem; margin: 14px 0 5px; }
-input, select, textarea { width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: var(--radius); font: inherit; background: #fff; color: var(--ink); }
+/* Aturan input teks JANGAN kena radio/checkbox: radio yang dipaksa
+   lebar 100% jadi kotak oval selebar layar dan teks labelnya jatuh ke
+   bawah (pernah kejadian di pilihan cara bayar Kasir). */
+input:not([type="radio"]):not([type="checkbox"]), select, textarea { width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: var(--radius); font: inherit; background: #fff; color: var(--ink); }
+input[type="radio"], input[type="checkbox"] { width: auto; padding: 0; border: none; background: transparent; accent-color: var(--hijau); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hijau); box-shadow: 0 0 0 3px rgba(30, 107, 58, .2); }
 button, .btn { display: inline-flex; align-items: center; gap: 9px; background: var(--hijau); color: #f3ead6; border: 2px solid var(--ink); padding: 12px 24px; border-radius: var(--radius); font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; box-shadow: 3px 3px 0 var(--ink); transition: transform .15s, box-shadow .15s, background .15s; }
 button:hover, .btn:hover { background: var(--hijau-tua); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); text-decoration: none; }
@@ -239,6 +243,14 @@ thead th, th { color: var(--muted); font-size: .85rem; text-transform: uppercase
 .kasir-keranjang { position: sticky; top: 16px; }
 .kasir-total { display: flex; justify-content: space-between; font-size: 1.25rem; padding: 12px 0; border-top: 2px solid var(--ink); margin-top: 12px; }
 .kasir-kurang { color: var(--oranye); }
+/* Kontrol jumlah di keranjang: tombol − / angka / + harus sebaris dan
+   tidak boleh melipat — angka polos di antara dua tombol besar pernah
+   tertutup di layar HP. */
+.kasir-jumlah { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kasir-angka { min-width: 26px; text-align: center; font-weight: 700; }
+.kasir-qty { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 34px; padding: 0 8px; background: var(--hijau); color: #f3ead6; border: 2px solid var(--ink); border-radius: 8px; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+.kasir-qty:hover { background: var(--hijau-tua); }
+.kasir-hapus { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 12px; background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
 .struk-solo { width: min(400px, 100%); margin: 0 auto; }
 .struk-bayar { font-size: .9rem; margin: 6px 0 0; }
 @media (max-width: 860px) {

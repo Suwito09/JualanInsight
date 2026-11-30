@@ -221,4 +221,23 @@ class KasirTest extends TestCase
             ->assertOk()
             ->assertSee('Rp125.000');
     }
+
+    public function test_kontrol_jumlah_dan_radio_tidak_tertimpa_di_hp(): void
+    {
+        // Regresi dari screenshot bos 30 Nov 2026: angka jumlah tertutup
+        // tombol − / + yang melipat, dan radio cara bayar jadi oval
+        // selebar layar karena kena gaya input teks.
+        [$pemilik, $toko] = $this->buatToko();
+        $this->buatProduk($toko, 'Beras Premium 5 kg', 62500, 10);
+
+        $this->actingAs($pemilik)->get('/kasir')
+            ->assertOk()
+            ->assertSee('kasir-jumlah')
+            ->assertSee('kasir-angka')
+            ->assertSee('kasir-qty');
+
+        $css = file_get_contents(public_path('css/app.css'));
+        $this->assertStringContainsString('input[type="radio"]', $css);
+        $this->assertStringContainsString('.kasir-jumlah', $css);
+    }
 }

@@ -83,11 +83,11 @@ function render() {
         ada = true;
         var tr = document.createElement('tr');
         tr.innerHTML = '<td>' + esc(p.nama) + '<br><span class="meta">' + rupiah(p.harga) + ' × ' + qty + '</span></td>'
-            + '<td><button type="button" class="btn kecil" data-aksi="kurang" data-id="' + p.id + '">−</button> '
-            + qty
-            + ' <button type="button" class="btn kecil" data-aksi="tambah" data-id="' + p.id + '">+</button></td>'
+            + '<td><span class="kasir-jumlah"><button type="button" class="kasir-qty" data-aksi="kurang" data-id="' + p.id + '">−</button>'
+            + '<span class="kasir-angka">' + qty + '</span>'
+            + '<button type="button" class="kasir-qty" data-aksi="tambah" data-id="' + p.id + '">+</button></span></td>'
             + '<td>' + rupiah(p.harga * qty) + '</td>'
-            + '<td><button type="button" class="btn kecil ghost" data-aksi="hapus" data-id="' + p.id + '">Hapus</button></td>';
+            + '<td><button type="button" class="kasir-hapus" data-aksi="hapus" data-id="' + p.id + '">Hapus</button></td>';
         tbody.appendChild(tr);
     });
     document.getElementById('keranjang-kosong').hidden = ada;
