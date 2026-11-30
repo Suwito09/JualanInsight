@@ -6,8 +6,7 @@
     @csrf
     <label for="email">Email</label>
     <input type="email" name="email" id="email" value="{{ old('email') }}" required>
-    <label for="password">Password</label>
-    <input type="password" name="password" id="password" required>
+    @include('auth._bidang-password', ['id' => 'password', 'name' => 'password', 'label' => 'Password'])
     <p><button type="submit">Masuk</button></p>
     @if($untukAdmin ?? false)
         <p class="meta">Login khusus pemilik startup. Pemilik toko login lewat domain utama.</p>

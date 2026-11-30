@@ -13,10 +13,8 @@
     <label for="email">Email Gmail</label>
     <input type="email" name="email" id="email" value="{{ old('email') }}" required>
     <p class="meta">Hanya alamat Gmail (@gmail.com) yang diterima.</p>
-    <label for="password">Password (min. 8 karakter)</label>
-    <input type="password" name="password" id="password" required>
-    <label for="password_confirmation">Ulangi password</label>
-    <input type="password" name="password_confirmation" id="password_confirmation" required>
+    @include('auth._bidang-password', ['id' => 'password', 'name' => 'password', 'label' => 'Password (min. 8 karakter)'])
+    @include('auth._bidang-password', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'label' => 'Ulangi password'])
     <p><button type="submit">Daftar</button></p>
     <p class="meta">Pendaftaran ini khusus untuk pemilik toko.</p>
 </form>

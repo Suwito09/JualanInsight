@@ -210,3 +210,19 @@ thead th, th { color: var(--muted); font-size: .85rem; text-transform: uppercase
   .stat .angka { font-size: 1.35rem; }
   .cta-band { padding: 40px 24px; }
 }
+
+/* Ikon mata untuk menampilkan/menyembunyikan password (login/daftar). */
+.bidang-password { position: relative; }
+.bidang-password input { padding-right: 48px; }
+.lihat-password {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; min-height: 0; padding: 6px;
+  display: grid; place-items: center;
+  background: transparent; border: none; border-radius: 8px;
+  color: var(--muted); box-shadow: none;
+}
+.lihat-password:hover { background: var(--hijau-tint); color: var(--hijau); transform: translateY(-50%); box-shadow: none; }
+.lihat-password svg { width: 20px; height: 20px; }
+.lihat-password .ikon-tutup { display: none; }
+.lihat-password.aktif .ikon-tutup { display: block; }
+.lihat-password.aktif .ikon-buka { display: none; }

@@ -86,6 +86,19 @@ document.addEventListener('click', function (e) {
     els.forEach(function (el) { io.observe(el); });
     setTimeout(tampilkanSemua, 4000);
 })();
+// Ikon mata: tampilkan/sembunyikan password di form login dan daftar.
+document.querySelectorAll('[data-lihat-password]').forEach(function (tombol) {
+    tombol.addEventListener('click', function () {
+        var input = document.getElementById(tombol.getAttribute('aria-controls'));
+        if (!input) return;
+        var terlihat = input.type === 'text';
+        input.type = terlihat ? 'password' : 'text';
+        tombol.setAttribute('aria-pressed', String(!terlihat));
+        tombol.setAttribute('aria-label', terlihat ? 'Tampilkan password' : 'Sembunyikan password');
+        tombol.classList.toggle('aktif', !terlihat);
+        input.focus();
+    });
+});
 // Bilah progress gulir + bayangan header saat digulir.
 (function () {
     var bar = document.getElementById('progress');
