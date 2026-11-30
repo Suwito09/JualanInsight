@@ -30,9 +30,10 @@
     </div>
 </form>
 
-<table class="kartu">
+<div class="tabel-gulir kartu">
+<table>
     <tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>
-    @foreach($produks as $p)
+    @forelse($produks as $p)
         <tr>
             <td><a href="{{ route('products.show', $p) }}">{{ $p->nama }}</a></td>
             <td><span class="badge kategori">{{ $p->kategori }}</span></td>
@@ -54,6 +55,9 @@
                 </form>
             </td>
         </tr>
-    @endforeach
+    @empty
+        <tr><td colspan="6">Belum ada produk. <a href="{{ route('products.create') }}">Tambah produk pertamamu</a> atau <a href="{{ route('products.importForm') }}">impor dari CSV</a>.</td></tr>
+    @endforelse
 </table>
+</div>
 @endsection

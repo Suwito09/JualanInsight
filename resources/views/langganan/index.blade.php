@@ -4,7 +4,7 @@
 <h1>Langganan Saya</h1>
 
 <div class="kartu">
-    <p><strong>Paket saat ini:</strong> {{ $store->plan === 'pro' ? 'Pro' : 'Trial' }} — {{ $store->status }}</p>
+    <p><strong>Paket saat ini:</strong> {{ $store->plan === 'pro' ? 'Pro' : 'Trial' }} ({{ $store->status }})</p>
     @if($store->plan === 'trial')
         <p class="meta">Trial berakhir {{ $store->trial_ends_at ? $store->trial_ends_at->format('d M Y') : '-' }} (sisa {{ $store->trialDaysLeft() }} hari).</p>
     @elseif($aktif)
@@ -12,12 +12,12 @@
     @endif
     @if($store->plan === 'trial')
         <form method="POST" action="{{ route('langganan.bayar') }}">@csrf
-            <button type="submit">Upgrade ke Pro — Rp49.000/bulan</button>
+            <button type="submit">Upgrade ke Pro: Rp49.000/bulan</button>
         </form>
         <p class="meta">Bayar via QRIS atau transfer bank (Midtrans Snap). Pro: produk tanpa batas, 3 pengguna.</p>
     @else
         <form method="POST" action="{{ route('langganan.bayar') }}">@csrf
-            <button type="submit">Perpanjang Pro — Rp49.000/bulan</button>
+            <button type="submit">Perpanjang Pro: Rp49.000/bulan</button>
         </form>
     @endif
 </div>
@@ -26,7 +26,8 @@
 @if($langganan->isEmpty())
     <p class="meta">Belum ada pembayaran.</p>
 @else
-<table class="kartu">
+<div class="tabel-gulir kartu">
+<table>
     <tr><th>Order</th><th>Jumlah</th><th>Status</th><th>Cara Bayar</th><th>Aktif Sampai</th><th>Tanggal</th></tr>
     @foreach($langganan as $s)
         <tr>
@@ -45,5 +46,6 @@
         </tr>
     @endforeach
 </table>
+</div>
 @endif
 @endsection

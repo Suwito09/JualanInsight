@@ -33,7 +33,8 @@
 </div>
 
 <h2>Riwayat penjualan ({{ $days }} hari terakhir)</h2>
-<table class="kartu">
+<div class="tabel-gulir kartu">
+<table>
     <tr><th>Tanggal</th><th>Jam</th><th>Jumlah</th><th>Harga</th><th>Total</th><th>Channel</th></tr>
     @forelse($riwayat as $s)
         <tr>
@@ -48,5 +49,6 @@
         <tr><td colspan="6">Tidak ada penjualan pada periode ini.</td></tr>
     @endforelse
 </table>
+</div>
 <p><a class="btn ghost kecil" href="{{ route('products.index') }}">← Kembali ke daftar produk</a></p>
 @endsection

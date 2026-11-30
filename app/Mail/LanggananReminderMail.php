@@ -20,10 +20,10 @@ class LanggananReminderMail extends Mailable
     public function envelope(): \Illuminate\Mail\Mailables\Envelope
     {
         $subjek = match ($this->jenis) {
-            'h3' => "Trial {$this->store->nama} berakhir 3 hari lagi — upgrade ke Pro",
-            'h1' => "Trial {$this->store->nama} berakhir besok — upgrade ke Pro",
+            'h3' => "Trial {$this->store->nama} berakhir 3 hari lagi: upgrade ke Pro",
+            'h1' => "Trial {$this->store->nama} berakhir besok: upgrade ke Pro",
             'habis' => "Masa trial {$this->store->nama} sudah habis",
-            'dibekukan' => "Akun {$this->store->nama} dibekukan — data tersimpan 30 hari",
+            'dibekukan' => "Akun {$this->store->nama} dibekukan: data tersimpan 30 hari",
             default => "Pengingat langganan {$this->store->nama}",
         };
 

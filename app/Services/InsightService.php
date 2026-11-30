@@ -185,7 +185,7 @@ class InsightService
             $insights[] = [
                 'jenis' => 'pertumbuhan',
                 'level' => $pct >= 0 ? 'baik' : 'peringatan',
-                'judul' => "Penjualan {$terbaik['produk']->nama} {$arah} {$pct}% — paling cepat berubah",
+                'judul' => "Penjualan {$terbaik['produk']->nama} {$arah} {$pct}%: paling cepat berubah",
                 'detail' => "Terjual {$terbaik['sekarang']} pcs dalam {$days} hari terakhir, dibanding {$terbaik['lalu']} pcs pada {$days} hari sebelumnya.",
                 'cara_hitung' => "Pertumbuhan = (terjual periode ini − terjual periode sebelumnya) ÷ terjual periode sebelumnya. Periode sebelumnya: {$sebelumDari} s.d. {$sebelumSampai}.",
             ];
@@ -203,7 +203,7 @@ class InsightService
                 $insights[] = [
                     'jenis' => 'produk_lambat',
                     'level' => 'peringatan',
-                    'judul' => "{$produk->nama} tidak laku — {$sejak}",
+                    'judul' => "{$produk->nama} tidak laku ({$sejak})",
                     'detail' => "Tidak ada penjualan {$produk->nama} dalam " . self::SLOW_DAYS . " hari terakhir. Stok saat ini: {$produk->stok} pcs. Pertimbangkan diskon, bundling, atau pajang di tempat yang lebih terlihat.",
                     'cara_hitung' => 'Produk dianggap lambat bila tidak ada satu pun transaksi dalam ' . self::SLOW_DAYS . ' hari terakhir (sejak ' . $batasLambat . ').',
                 ];
@@ -224,7 +224,7 @@ class InsightService
             $insights[] = [
                 'jenis' => 'tersibuk',
                 'level' => 'info',
-                'judul' => "Hari tersibuk: {$namaHari[(int) $h->hari]} — jam tersibuk: {$j->jam}.00–" . ($j->jam + 1) . '.00',
+                'judul' => "Hari tersibuk: {$namaHari[(int) $h->hari]}, jam tersibuk: {$j->jam}.00–" . ($j->jam + 1) . '.00',
                 'detail' => "Pada {$days} hari terakhir, omzet hari {$namaHari[(int) $h->hari]} mencapai Rp" . number_format($h->omzet, 0, ',', '.') . " dari {$h->transaksi} transaksi. Jam {$j->jam}.00–" . ($j->jam + 1) . ".00 menyumbang Rp" . number_format($j->omzet, 0, ',', '.') . " ({$j->transaksi} transaksi).",
                 'cara_hitung' => 'Omzet dikelompokkan per hari dalam seminggu dan per jam transaksi (dari kolom sold_at), lalu diambil yang tertinggi.',
             ];
@@ -271,7 +271,7 @@ class InsightService
                     $insights[] = [
                         'jenis' => 'restock',
                         'level' => 'peringatan',
-                        'judul' => "Restock {$produk->nama} — stok habis dalam ±" . max(1, (int) round($sisaHari)) . ' hari',
+                        'judul' => "Restock {$produk->nama}: stok habis dalam ±" . max(1, (int) round($sisaHari)) . ' hari',
                         'detail' => "Stok tersisa {$produk->stok} pcs, rata-rata terjual " . number_format($rataHarian, 1, ',', '.') . " pcs/hari dalam {$days} hari terakhir ({$terjualPeriode} pcs). Segera pesan ulang sebelum kehabisan.",
                         'cara_hitung' => 'Sisa hari = stok ÷ rata-rata pcs terjual per hari. Peringatan muncul bila sisa hari < ' . self::RESTOCK_DAYS . ' hari.',
                     ];

@@ -7,9 +7,9 @@
     @csrf
     <label for="product_id">Produk</label>
     <select name="product_id" id="product_id" required>
-        <option value="">— Pilih produk —</option>
+        <option value="">Pilih produk</option>
         @foreach($produks as $p)
-            <option value="{{ $p->id }}" {{ old('product_id') == $p->id ? 'selected' : '' }}>{{ $p->nama }} — Rp{{ number_format($p->harga, 0, ',', '.') }} (stok {{ $p->stok }})</option>
+            <option value="{{ $p->id }}" {{ old('product_id') == $p->id ? 'selected' : '' }}>{{ $p->nama }}: Rp{{ number_format($p->harga, 0, ',', '.') }} (stok {{ $p->stok }})</option>
         @endforeach
     </select>
     <label for="jumlah">Jumlah (pcs)</label>

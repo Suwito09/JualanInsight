@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<h1>Bayar Pro — Rp49.000</h1>
+<h1>Bayar Pro: Rp49.000</h1>
 <p class="meta">Order {{ $subscription->order_id }} · JualanInsight Pro 1 bulan untuk {{ $store->nama }}. Pilih QRIS atau transfer bank di jendela pembayaran.</p>
 
 <p><button type="button" id="tombol-bayar">Bayar Sekarang</button>

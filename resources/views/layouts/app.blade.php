@@ -3,10 +3,23 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'JualanInsight' }} — Dashboard Penjualan</title>
+    <title>{{ $title ?? 'JualanInsight' }}: Dashboard Penjualan</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
+<div id="memuat" aria-hidden="true"></div>
+<script>
+// Status loading ringan: bilah tipis di atas saat formulir dikirim atau
+// tautan internal diklik. Halaman server-rendered tidak punya skeleton,
+// jadi bilah ini yang menandai "sedang memuat".
+document.addEventListener('submit', function () { document.getElementById('memuat').classList.add('aktif'); });
+document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (a && a.hostname === location.hostname && !a.getAttribute('href').startsWith('#')) {
+        document.getElementById('memuat').classList.add('aktif');
+    }
+});
+</script>
 <header>
     <div class="wrap">
         <a class="logo" href="{{ route('home') }}">Jualan<span>Insight</span></a>
@@ -43,7 +56,7 @@
     @yield('content')
 </main>
 <footer>
-    JualanInsight — Dashboard penjualan untuk warung dan toko kelontong.
+    JualanInsight: Dashboard penjualan untuk warung dan toko kelontong.
 </footer>
 </body>
 </html>

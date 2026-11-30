@@ -58,7 +58,7 @@ class MidtransService
                     'id' => 'pro-bulanan',
                     'price' => $subscription->gross_amount,
                     'quantity' => 1,
-                    'name' => 'JualanInsight Pro — 1 bulan',
+                    'name' => 'JualanInsight Pro: 1 bulan',
                 ]],
                 'customer_details' => [
                     'first_name' => $owner?->name ?? $store->nama,

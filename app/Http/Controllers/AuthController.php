@@ -123,6 +123,6 @@ class AuthController extends Controller
     public function resendVerification(Request $request)
     {
         $request->user()->sendEmailVerificationNotification();
-        return back()->with('sukses', 'Link verifikasi dikirim ulang (cek log aplikasi — mail driver log).');
+        return back()->with('sukses', 'Link verifikasi dikirim ulang. Periksa kotak masuk emailmu.');
     }
 }

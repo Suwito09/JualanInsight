@@ -34,9 +34,10 @@
     <div><a class="btn" href="{{ route('sales.create') }}">+ Catat Transaksi</a></div>
 </form>
 
-<p class="meta">Total omzet pada filter ini: <strong>Rp{{ number_format($totalOmzet, 0, ',', '.') }}</strong> — {{ $sales->total() }} transaksi.</p>
+<p class="meta">Total omzet pada filter ini: <strong>Rp{{ number_format($totalOmzet, 0, ',', '.') }}</strong>. {{ $sales->total() }} transaksi.</p>
 
-<table class="kartu">
+<div class="tabel-gulir kartu">
+<table>
     <tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Harga</th><th>Total</th><th>Channel</th></tr>
     @forelse($sales as $s)
         <tr>
@@ -51,5 +52,6 @@
         <tr><td colspan="6">Tidak ada transaksi yang cocok dengan filter.</td></tr>
     @endforelse
 </table>
+</div>
 {{ $sales->links() }}
 @endsection

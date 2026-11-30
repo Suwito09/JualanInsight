@@ -160,7 +160,7 @@ class ProductController extends Controller
         $store = \App\Models\Store::find($storeId);
         if ($store && ! $store->bolehTambahProduk()) {
             return back()->withErrors([
-                'batas' => "Paket Trial dibatasi 50 produk dan tokomu sudah memakai semuanya. Upgrade ke Pro Rp49.000/bulan untuk produk tanpa batas — buka halaman Langganan untuk bayar.",
+                'batas' => "Paket Trial dibatasi 50 produk dan tokomu sudah memakai semuanya. Upgrade ke Pro Rp49.000/bulan untuk produk tanpa batas. Buka halaman Langganan untuk bayar.",
             ])->withInput();
         }
 

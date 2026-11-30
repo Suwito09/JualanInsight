@@ -29,6 +29,11 @@ class DashboardController extends Controller
         $lambat = InsightService::produkLambat($days, 5, $storeId);
         $kategoris = \App\Models\Product::forStore($storeId)->select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
+        // Keputusan utama pemilik di atas angka: produk yang harus direstok,
+        // diambil dari insight yang sama dengan halaman Insight.
+        $restock = collect(InsightService::semua($days, $storeId))
+            ->where('jenis', 'restock')->take(5)->values()->all();
+
         // Tren difilter kategori bila diminta (untuk grafik saja).
         if ($kategori) {
             $tren = $this->trenPerKategori($days, $kategori, $storeId);
@@ -46,7 +51,7 @@ class DashboardController extends Controller
             $langganan = $request->user()->store->infoLangganan();
         }
 
-        return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat', 'onboarding', 'paket', 'langganan'));
+        return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat', 'restock', 'onboarding', 'paket', 'langganan'));
     }
 
     public function insights(Request $request)

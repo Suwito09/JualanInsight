@@ -2,12 +2,12 @@
 
 @section('content')
 <h1>Dashboard Penjualan</h1>
-<p class="meta">Ringkasan penjualan toko — semua angka dihitung dari data transaksi di database.</p>
+<p class="meta">Ringkasan penjualan toko. Semua angka dihitung dari data transaksi di database.</p>
 
 @if(! empty($onboarding) && ! $onboarding['lengkap'])
     <div class="kartu">
-        <strong>Mulai berjualan dalam 2 menit</strong> — {{ $onboarding['selesai'] }} dari {{ $onboarding['total'] }} langkah onboarding selesai.
-        <a class="btn kecil" href="{{ route('onboarding') }}" style="margin-left:8px">Lanjutkan onboarding →</a>
+        <strong>Mulai berjualan dalam 2 menit</strong>. {{ $onboarding['selesai'] }} dari {{ $onboarding['total'] }} langkah onboarding selesai.
+        <a class="btn kecil" href="{{ route('onboarding') }}" style="margin-left:8px">Lanjutkan onboarding</a>
     </div>
 @endif
 
@@ -21,21 +21,39 @@
         @elseif($langganan['level'] === 'h1')
             <strong>Trial berakhir besok.</strong> Upgrade ke Pro hari ini supaya tidak terputus.
         @elseif($langganan['level'] === 'habis')
-            <strong>Masa trial sudah habis hari ini.</strong> Toko masih bisa dipakai 3 hari ke depan — upgrade ke Pro sebelum dibekukan.
+            <strong>Masa trial sudah habis hari ini.</strong> Toko masih bisa dipakai 3 hari ke depan. Upgrade ke Pro sebelum dibekukan.
         @elseif($langganan['level'] === 'telat')
-            <strong>Masa aktif sudah habis {{ $langganan['hari_telat'] }} hari.</strong> Akun dibekukan dalam {{ 3 - $langganan['hari_telat'] }} hari — upgrade ke Pro sekarang.
+            <strong>Masa aktif sudah habis {{ $langganan['hari_telat'] }} hari.</strong> Akun dibekukan dalam {{ 3 - $langganan['hari_telat'] }} hari. Upgrade ke Pro sekarang.
         @elseif($langganan['level'] === 'dibekukan')
             <strong>Akun dibekukan.</strong> Kamu masih bisa melihat data, tapi tidak bisa tambah transaksi. Bayar Pro untuk mengaktifkan lagi.
         @endif
-        <a href="{{ route('langganan.index') }}">Buka halaman Langganan →</a>
+        <a href="{{ route('langganan.index') }}">Buka halaman Langganan</a>
     </div>
 @endif
+
+{{-- Keputusan utama pemilik: apa yang harus direstok, di atas angka ringkasan. --}}
+<div class="kartu">
+    <h2 style="margin-top:0">Perlu direstok</h2>
+    @if(! empty($restock))
+        <ul class="daftar">
+            @foreach($restock as $r)
+                <li>
+                    <h3>{{ $r['judul'] }}</h3>
+                    <p>{{ $r['detail'] }}</p>
+                </li>
+            @endforeach
+        </ul>
+        <p><a href="{{ route('insights', ['periode' => $days]) }}">Lihat semua insight</a></p>
+    @else
+        <p class="meta">Semua stok aman untuk 7 hari ke depan berdasarkan penjualan {{ $days }} hari terakhir.</p>
+    @endif
+</div>
 
 <div class="tabs">
     @foreach([7, 30, 90] as $p)
         <a href="{{ route('home', ['periode' => $p, 'kategori' => $kategori]) }}" class="{{ $days === $p ? 'aktif' : '' }}">{{ $p }} hari terakhir</a>
     @endforeach
-    <a href="{{ route('insights', ['periode' => $days]) }}" class="btn kecil">Lihat Insight Otomatis →</a>
+    <a href="{{ route('insights', ['periode' => $days]) }}" class="btn kecil">Lihat Insight Otomatis</a>
 </div>
 
 <form class="filter kartu" method="GET" action="{{ route('home') }}">
@@ -60,11 +78,11 @@
     <div class="kartu"><div class="label">Omzet 30 hari</div><div class="angka">Rp{{ number_format($ringkasan['omzet_30_hari'], 0, ',', '.') }}</div></div>
     <div class="kartu"><div class="label">Transaksi ({{ $days }} hari)</div><div class="angka">{{ $ringkasan['total_transaksi'] }}</div></div>
     <div class="kartu"><div class="label">Rata-rata / transaksi</div><div class="angka">Rp{{ number_format($ringkasan['rata_per_transaksi'], 0, ',', '.') }}</div></div>
-    <div class="kartu"><div class="label">Produk terlaris ({{ $days }} hari)</div><div class="angka" style="font-size:1.1rem">{{ $ringkasan['produk_terlaris']?->nama ?? '—' }}</div><div class="meta">{{ $ringkasan['produk_terlaris_qty'] }} pcs terjual</div></div>
+    <div class="kartu"><div class="label">Produk terlaris ({{ $days }} hari)</div><div class="angka" style="font-size:1.1rem">{{ $ringkasan['produk_terlaris']?->nama ?? 'Belum ada' }}</div><div class="meta">{{ $ringkasan['produk_terlaris_qty'] }} pcs terjual</div></div>
 </div>
 
 <div class="kartu">
-    <h2 style="margin-top:0">Tren omzet harian — {{ $days }} hari terakhir{{ $kategori ? " (kategori: $kategori)" : '' }}</h2>
+    <h2 style="margin-top:0">Tren omzet harian, {{ $days }} hari terakhir{{ $kategori ? " (kategori: $kategori)" : '' }}</h2>
     @php
         $maks = max(1, collect($tren)->max('omzet'));
         $lebar = count($tren) * 20;
@@ -89,6 +107,7 @@
 <div class="grid">
     <div class="kartu">
         <h2 style="margin-top:0">Produk terlaris ({{ $days }} hari)</h2>
+        <div class="tabel-gulir">
         <table>
             <tr><th>Produk</th><th>Terjual</th><th>Omzet</th></tr>
             @forelse($terlaris as $t)
@@ -101,9 +120,11 @@
                 <tr><td colspan="3">Belum ada penjualan pada periode ini.</td></tr>
             @endforelse
         </table>
+        </div>
     </div>
     <div class="kartu">
         <h2 style="margin-top:0">Produk paling lambat ({{ $days }} hari)</h2>
+        <div class="tabel-gulir">
         <table>
             <tr><th>Produk</th><th>Terjual</th><th>Stok</th></tr>
             @foreach($lambat as $l)
@@ -114,7 +135,8 @@
                 </tr>
             @endforeach
         </table>
-        <p class="meta">Produk dengan penjualan paling sedikit pada periode ini — kandidat untuk dicek di halaman Insight.</p>
+        </div>
+        <p class="meta">Produk dengan penjualan paling sedikit pada periode ini. Kandidat untuk dicek di halaman Insight.</p>
     </div>
 </div>
 @endsection

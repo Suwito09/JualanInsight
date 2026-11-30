@@ -24,7 +24,8 @@
 @if($bisnis['toko_mau_churn']->isEmpty())
     <p class="kartu">Tidak ada toko yang masa aktifnya habis dalam waktu dekat.</p>
 @else
-    <table class="kartu">
+    <div class="tabel-gulir kartu">
+    <table>
         <tr><th>Toko</th><th>Paket</th><th>Sisa hari</th><th>Alasan</th></tr>
         @foreach($bisnis['toko_mau_churn'] as $toko)
             <tr>
@@ -35,21 +36,24 @@
             </tr>
         @endforeach
     </table>
+    </div>
 @endif
 
 <h2>Semua toko</h2>
-<table class="kartu">
+<div class="tabel-gulir kartu">
+<table>
     <tr><th>Toko</th><th>Pemilik</th><th>Paket</th><th>Status</th><th>Masa berakhir</th></tr>
     @foreach($bisnis['semua_toko'] as $toko)
         <tr>
             <td>{{ $toko->nama }}</td>
-            <td>{{ $toko->owner?->email ?? '—' }}</td>
+            <td>{{ $toko->owner?->email ?? 'Belum ada' }}</td>
             <td>{{ $toko->plan }}</td>
             <td>{{ $toko->status }}</td>
-            <td>{{ $toko->masaBerakhir()?->format('d M Y') ?? '—' }}</td>
+            <td>{{ $toko->masaBerakhir()?->format('d M Y') ?? 'Belum ada' }}</td>
         </tr>
     @endforeach
 </table>
+</div>
 
 <h2>Penggunaan aplikasi</h2>
 <div class="stat">
@@ -58,16 +62,18 @@
     <div class="kartu"><div class="label">Transaksi</div><div class="angka">{{ $totalTransaksi }}</div></div>
 </div>
 <h2>Aktivitas terbaru</h2>
-<table class="kartu">
+<div class="tabel-gulir kartu">
+<table>
     <tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr>
     @foreach($logTerbaru as $log)
         <tr>
             <td>{{ $log->created_at->format('d M Y H:i') }}</td>
-            <td>{{ $log->user?->email ?? '—' }}</td>
+            <td>{{ $log->user?->email ?? 'Belum ada' }}</td>
             <td>{{ $log->aksi }}</td>
             <td>{{ $log->detail }}</td>
         </tr>
     @endforeach
 </table>
-<p><a class="btn ghost kecil" href="{{ route('admin.audit') }}">Lihat semua log audit →</a></p>
+</div>
+<p><a class="btn ghost kecil" href="{{ route('admin.audit') }}">Lihat semua log audit</a></p>
 @endsection

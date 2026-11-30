@@ -82,7 +82,7 @@ class SaleController extends Controller
         $store = $request->user()->store;
         if ($store && $store->isDibekukan()) {
             return back()->withErrors([
-                'toko' => 'Akun tokomu dibekukan karena masa aktif sudah habis lebih dari 3 hari. Bayar Pro Rp49.000/bulan di halaman Langganan untuk mengaktifkan lagi — datamu tetap tersimpan.',
+                'toko' => 'Akun tokomu dibekukan karena masa aktif sudah habis lebih dari 3 hari. Bayar Pro Rp49.000/bulan di halaman Langganan untuk mengaktifkan lagi. Datamu tetap tersimpan.',
             ])->withInput();
         }
 
