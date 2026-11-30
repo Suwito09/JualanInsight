@@ -9,6 +9,17 @@ class LandingController extends Controller
 {
     public function show()
     {
+        // Domain admin tidak menampilkan landing: tamu ke login,
+        // admin ke dashboard admin, owner kembali ke domain utama.
+        if (config('app.admin_domain') && strtolower(request()->getHost()) === strtolower(config('app.admin_domain'))) {
+            if (auth()->check()) {
+                return auth()->user()->isAdmin()
+                    ? redirect()->route('admin.dashboard')
+                    : redirect()->away(config('app.url'));
+            }
+            return redirect()->route('login');
+        }
+
         if (auth()->check()) {
             return redirect()->route('home');
         }

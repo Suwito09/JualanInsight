@@ -55,6 +55,14 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Domain khusus login admin (pemilik startup). Bila diisi, login di
+    | domain ini hanya untuk akun admin, dan akun admin yang login lewat
+    | domain utama diarahkan ke sini. Bila kosong, pemisahan tidak aktif
+    | dan semua login lewat satu domain seperti biasa.
+    */
+    'admin_domain' => env('ADMIN_DOMAIN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

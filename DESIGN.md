@@ -3,7 +3,9 @@
 Arah desain orisinal dari ide sendiri: **"Pasar"** — warung yang rapi,
 struk belanja, papan harga, dan nomor antrean. Dibuat dari nol pada
 30 Nov 2026 setelah bos berkata tampilan sebelumnya terlalu mirip
-plek-ketiplek dengan web personalnya.
+plek-ketiplek dengan web personalnya. Gaya: **retro-brutalist**
+(bukan minimalis) — brutalist dari garis tinta tebal dan bayangan
+keras, retro dari struk, stempel, serif, dan kertas hangat.
 
 > Reading this as: landing + dashboard SaaS untuk pemilik warung/toko
 > kelontong, dalam bahasa visual pasar tradisional yang hangat dan

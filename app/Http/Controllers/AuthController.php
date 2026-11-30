@@ -15,9 +15,32 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    /** Host domain admin (bila ADMIN_DOMAIN diisi di .env). */
+    protected function domainAdmin(): ?string
     {
-        return view('auth.login');
+        $domain = config('app.admin_domain');
+        return $domain ? strtolower(trim($domain)) : null;
+    }
+
+    protected function diDomainAdmin(Request $request): bool
+    {
+        $domain = $this->domainAdmin();
+        return $domain !== null && strtolower($request->getHost()) === $domain;
+    }
+
+    /** Keluar dan batalkan sesi (dipakai saat akun salah domain). */
+    protected function keluar(Request $request): void
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+
+    public function showLogin(Request $request)
+    {
+        $untukAdmin = $this->diDomainAdmin($request) || $request->query('untuk') === 'admin';
+
+        return view('auth.login', ['untukAdmin' => $untukAdmin]);
     }
 
     public function login(Request $request)
@@ -31,18 +54,46 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
         }
         $request->session()->regenerate();
-        AuditLog::record(Auth::user(), 'login', 'Pengguna login.');
+        $user = Auth::user();
+
+        // Pemisahan domain login (bila ADMIN_DOMAIN diisi).
+        if ($this->diDomainAdmin($request)) {
+            // Domain admin: hanya akun admin yang boleh masuk.
+            if (! $user->isAdmin()) {
+                $this->keluar($request);
+                AuditLog::record($user, 'login_ditolak', 'Owner mencoba login lewat domain admin.');
+                return back()->withErrors(['email' => 'Domain ini khusus admin. Login pemilik toko lewat domain utama.'])->onlyInput('email');
+            }
+            AuditLog::record($user, 'login', 'Admin login lewat domain admin.');
+            return redirect()->route('admin.dashboard');
+        }
+        if ($this->domainAdmin() !== null && $user->isAdmin()) {
+            // Admin nyasar ke domain utama: arahkan ke domain admin.
+            $this->keluar($request);
+            return redirect()->away('https://'.$this->domainAdmin().'/login?untuk=admin');
+        }
+
+        AuditLog::record($user, 'login', 'Pengguna login.');
         return redirect()->intended('/');
     }
 
-    public function showRegister()
+    public function showRegister(Request $request)
     {
+        // Domain admin khusus login; pendaftaran owner lewat domain utama.
+        if ($this->diDomainAdmin($request)) {
+            return redirect()->route('login');
+        }
+
         return view('auth.register');
     }
 
     public function register(Request $request)
     {
         // Registrasi publik hanya owner; admin hanya dari seeder.
+        // Domain admin tidak menerima pendaftaran.
+        if ($this->diDomainAdmin($request)) {
+            return redirect()->route('login');
+        }
         // Hari 1-2 SaaS: daftar langsung membuat 1 toko trial 14 hari.
         $data = $request->validate([
             'name' => 'required|string|max:100',
@@ -85,6 +136,13 @@ class AuthController extends Controller
     /** Hari 6-7 SaaS: masuk demo satu klik dari landing (akun demo publik). */
     public function demoLogin(Request $request)
     {
+        // Akun demo adalah owner; tidak berlaku di domain admin.
+        if ($this->diDomainAdmin($request)) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun demo hanya untuk pemilik toko, lewat domain utama.',
+            ]);
+        }
+
         $demo = User::where('email', 'owner@demo.local')->first();
         if (! $demo) {
             return redirect()->route('login')->withErrors([
