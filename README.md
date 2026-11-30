@@ -72,6 +72,17 @@ produk oleh admin diam-diam memakai toko pertama). Percobaan membuka
 produk atau menjual produk toko lain ditolak 403 dan dicatat di audit
 log toko korban.
 
+## Dashboard Bos — Hari 11 (30 Nov 2026)
+
+Halaman `/admin` (khusus admin platform) menampilkan metrik bisnis yang
+dihitung dari data lewat `App\Services\MetrikBisnis`: MRR = toko Pro
+aktif (langganan lunas & `paid_until` belum lewat) × Rp49.000, jumlah
+toko per status (trial/aktif/telat/dibekukan), langganan baru &
+pendapatan bulan ini, total pendapatan, daftar toko yang mau churn
+(trial habis <= 3 hari atau Pro habis <= 7 hari, kecuali yang sudah
+dibekukan), dan tabel semua toko dengan pemilik, paket, status, dan
+masa berakhir. Pemilik toko tidak bisa membuka halaman ini (403).
+
 ## Pengingat & Pembekuan — Hari 10 (30 Nov 2026)
 
 Perintah `app:periksa-langganan` (terjadwal tiap hari 08:00, lihat
@@ -227,7 +238,7 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-77 test, 355 assertions — `tests/Feature/DashboardTest.php`,
+80 test, 368 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
 `tests/Feature/ProductTest.php`,
 `tests/Feature/StoreIsolationTest.php`,
@@ -241,7 +252,8 @@ masuk lagi),
 `tests/Feature/ImporCsvTest.php`,
 `tests/Feature/LanggananTest.php` (Snap dipalsukan, webhook diuji dengan
 signature asli),
-`tests/Feature/PengingatPembekuanTest.php`. Terakhir lulus semua pada
+`tests/Feature/PengingatPembekuanTest.php`,
+`tests/Feature/DashboardBosTest.php`. Terakhir lulus semua pada
 30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,

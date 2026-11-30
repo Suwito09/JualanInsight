@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\Store;
 use App\Models\User;
+use App\Services\MetrikBisnis;
 use Illuminate\Http\Request;
 
 class AdminController extends Controller
@@ -18,6 +19,8 @@ class AdminController extends Controller
             'totalProduk' => Product::count(),
             'totalTransaksi' => Sale::count(),
             'logTerbaru' => AuditLog::with(['user', 'store'])->latest()->limit(20)->get(),
+            // Hari 11 SaaS: metrik bisnis bos — semua dihitung dari data.
+            'bisnis' => MetrikBisnis::ringkasan(),
         ]);
     }
 
