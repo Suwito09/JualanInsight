@@ -31,7 +31,7 @@ class SaleController extends Controller
         $productId = $request->query('produk');
         $channel = $request->query('channel');
 
-        $q = $this->scopeToStore(Sale::with('product')->orderByDesc('sold_at'), $this->storeId($request));
+        $q = $this->scopeToStore(Sale::with('product.store')->orderByDesc('sold_at'), $this->storeId($request));
         if ($dari) {
             $q->whereDate('sold_at', '>=', $dari);
         }

@@ -31,25 +31,28 @@
     </div>
     <div><button type="submit">Filter</button></div>
     <div><a class="btn ghost" href="{{ route('sales.exportCsv', request()->query()) }}">Unduh CSV</a></div>
+    @if(! auth()->user()->isAdmin())
     <div><a class="btn" href="{{ route('sales.create') }}">+ Catat Transaksi</a></div>
+    @endif
 </form>
 
 <p class="meta">Total omzet pada filter ini: <strong>Rp{{ number_format($totalOmzet, 0, ',', '.') }}</strong>. {{ $sales->total() }} transaksi.</p>
 
 <div class="tabel-gulir kartu">
 <table>
-    <tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Harga</th><th>Total</th><th>Channel</th></tr>
+    <tr><th>Tanggal</th><th>Produk</th>@if(auth()->user()->isAdmin())<th>Toko</th>@endif<th>Jumlah</th><th>Harga</th><th>Total</th><th>Channel</th></tr>
     @forelse($sales as $s)
         <tr>
             <td>{{ $s->sold_at->format('d M Y H:i') }}</td>
             <td><a href="{{ route('products.show', $s->product) }}">{{ $s->product->nama }}</a></td>
+            @if(auth()->user()->isAdmin())<td>{{ $s->product->store->nama }}</td>@endif
             <td>{{ $s->jumlah }} pcs</td>
             <td>Rp{{ number_format($s->harga_saat_jual, 0, ',', '.') }}</td>
             <td>Rp{{ number_format($s->total(), 0, ',', '.') }}</td>
             <td><span class="badge {{ $s->channel }}">{{ $s->channel }}</span></td>
         </tr>
     @empty
-        <tr><td colspan="6">Tidak ada transaksi yang cocok dengan filter.</td></tr>
+        <tr><td colspan="{{ auth()->user()->isAdmin() ? 7 : 6 }}">Tidak ada transaksi yang cocok dengan filter.</td></tr>
     @endforelse
 </table>
 </div>

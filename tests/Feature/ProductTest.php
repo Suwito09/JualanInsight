@@ -24,6 +24,36 @@ class ProductTest extends TestCase
         return User::where('email', 'owner@demo.local')->firstOrFail();
     }
 
+    private function admin(): User
+    {
+        return User::where('email', 'admin@demo.local')->firstOrFail();
+    }
+
+    public function test_admin_daftar_produk_hanya_lihat_tanpa_tombol_tulis(): void
+    {
+        // Admin melihat semua toko (read-only): tanpa tombol tulis,
+        // dengan kolom Toko supaya jelas milik toko mana.
+        $this->actingAs($this->admin())->get('/produk')
+            ->assertOk()
+            ->assertSee('dari semua toko')
+            ->assertSee('Toko Kelontong Demo')
+            ->assertDontSee('Tambah Produk')
+            ->assertDontSee('Impor CSV')
+            ->assertDontSee('Edit')
+            ->assertDontSee('Hapus');
+    }
+
+    public function test_admin_detail_produk_tanpa_tombol_tulis(): void
+    {
+        $produk = Product::where('nama', 'Gula Pasir 1 kg')->firstOrFail();
+
+        $this->actingAs($this->admin())->get('/produk/' . $produk->id)
+            ->assertOk()
+            ->assertSee('Toko Kelontong Demo')
+            ->assertDontSee('Edit Produk')
+            ->assertDontSee('Hapus');
+    }
+
     public function test_edit_produk_berhasil_mengubah_data(): void
     {
         $produk = Product::where('nama', 'Gula Pasir 1 kg')->firstOrFail();

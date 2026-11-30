@@ -24,6 +24,20 @@ class SaleTest extends TestCase
         return User::where('email', 'owner@demo.local')->firstOrFail();
     }
 
+    private function admin(): User
+    {
+        return User::where('email', 'admin@demo.local')->firstOrFail();
+    }
+
+    public function test_admin_daftar_transaksi_tanpa_tombol_catat_dan_ada_kolom_toko(): void
+    {
+        $this->actingAs($this->admin())->get('/transaksi')
+            ->assertOk()
+            ->assertSee('Toko')
+            ->assertSee('Unduh CSV')
+            ->assertDontSee('Catat Transaksi');
+    }
+
     public function test_tambah_transaksi_mengurangi_stok(): void
     {
         $produk = Product::where('nama', 'Gula Pasir 1 kg')->firstOrFail();

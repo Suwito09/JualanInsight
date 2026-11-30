@@ -2,8 +2,10 @@
 
 @section('content')
 <h1>{{ $product->nama }}</h1>
-<p class="meta"><span class="badge kategori">{{ $product->kategori }}</span> &nbsp; Harga: <strong>Rp{{ number_format($product->harga, 0, ',', '.') }}</strong> &nbsp; Stok: <strong>{{ $product->stok }} pcs</strong> &nbsp; @if($product->aktif)<span class="badge baik">Aktif</span>@else<span class="badge nonaktif">Nonaktif</span>@endif</p>
+<p class="meta"><span class="badge kategori">{{ $product->kategori }}</span> &nbsp; Harga: <strong>Rp{{ number_format($product->harga, 0, ',', '.') }}</strong> &nbsp; Stok: <strong>{{ $product->stok }} pcs</strong> &nbsp; @if($product->aktif)<span class="badge baik">Aktif</span>@else<span class="badge nonaktif">Nonaktif</span>@endif @if(auth()->user()->isAdmin()) &nbsp; Toko: <strong>{{ $product->store->nama }}</strong>@endif</p>
 
+{{-- Admin platform hanya melihat: tombol tulis disembunyikan (pasti 403). --}}
+@if(! auth()->user()->isAdmin())
 <p>
     <a class="btn kecil" href="{{ route('products.edit', $product) }}">Edit Produk</a>
     <form method="POST" action="{{ route('products.toggleAktif', $product) }}" style="display:inline">
@@ -16,6 +18,7 @@
         <button type="submit" class="btn bahaya kecil">Hapus</button>
     </form>
 </p>
+@endif
 @if(! $product->aktif)
 <p class="meta">Produk ini nonaktif: tidak muncul di pilihan tambah transaksi, tapi riwayat penjualannya tetap tersimpan di bawah.</p>
 @endif

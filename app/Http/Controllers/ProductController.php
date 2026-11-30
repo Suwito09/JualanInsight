@@ -44,7 +44,7 @@ class ProductController extends Controller
     {
         $kategori = $request->query('kategori');
         $status = $request->query('status', 'semua');
-        $q = Product::forStore($this->storeId($request))->orderBy('nama');
+        $q = Product::forStore($this->storeId($request))->with('store')->orderBy('nama');
         if ($kategori) {
             $q->where('kategori', $kategori);
         }
