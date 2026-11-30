@@ -127,7 +127,7 @@
         <h2>Harga yang <span class="hl">jujur</span></h2>
         <p>Coba dulu 14 hari. Lanjut Pro kalau memang membantu, berhenti kapan saja.</p>
     </div>
-    <div class="grid">
+    <div class="grid-dua">
         <div class="kartu">
             <h3>Trial, gratis 14 hari</h3>
             <p class="harga">Rp0</p>
