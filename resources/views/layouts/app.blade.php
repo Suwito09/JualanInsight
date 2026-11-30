@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'JualanInsight' }}: Dashboard Penjualan</title>
+    <link rel="icon" type="image/png" href="{{ asset('img/logo-jualaninsight.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,7 +16,7 @@
 <div id="memuat" aria-hidden="true"></div>
 <header>
     <div class="wrap">
-        <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}"><span class="dotmark">Rp</span><span>Jualan<em>Insight</em></span></a>
+        <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}"><img src="{{ asset('img/logo-jualaninsight.png') }}" alt="Logo JualanInsight" class="logo-gambar"><span>Jualan<em>Insight</em></span></a>
         <nav>
             @auth
                 @if(! auth()->user()->isAdmin())
@@ -52,7 +53,7 @@
 </main>
 <footer>
     <div class="foot">
-        <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}" style="font-size:1.05rem"><span class="dotmark" style="width:30px;height:30px;font-size:.7rem">Rp</span><span>Jualan<em>Insight</em></span></a>
+        <a class="logo" href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}" style="font-size:1.05rem"><img src="{{ asset('img/logo-jualaninsight.png') }}" alt="Logo JualanInsight" class="logo-gambar" style="width:30px;height:30px"><span>Jualan<em>Insight</em></span></a>
         <span>Dashboard penjualan untuk warung dan toko kelontong.</span>
         <span>© 2026 JualanInsight</span>
     </div>

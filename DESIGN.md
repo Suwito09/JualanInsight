@@ -42,13 +42,17 @@ Skill anti-slop tidak dipakai, atas perintah bos.
 
 ## Komponen
 
-- Header: kertas tembus pandang + blur, logo kotak hijau berisi "Rp",
+- Header: kertas tembus pandang + blur, logo mark (awning warung + grafik menanjak + koin, dibuat di Canva, `public/img/logo-jualaninsight.png`),
   bilah progress hijau-ke-oranye.
 - Tombol: hijau solid, garis 2px warna tinta, bayangan keras 3px,
   hover geser -2px. Ghost: kertas dengan garis tinta. CTA akhir:
   kuning dengan teks tinta.
 - Kartu: putih, garis krem, sudut 18px, bayangan lembut. Kartu
   landing: garis tinta 2px + bayangan keras 6px, hover geser.
+- Email (notifikasi reset/verifikasi, `resources/views/vendor/mail`,
+  `resources/views/vendor/notifications/email.blade.php`): latar kertas,
+  kartu putih bergaris hijau tua 2px + sudut 12px, logo mark di header,
+  tombol hijau, subcopy Bahasa Indonesia.
 - Hero: dua kolom. Kiri: stiker kuning miring, judul serif besar,
   CTA, strip papan harga mono. Kanan: struk belanja yang "tercetak"
   (item muncul berurutan), total dihitung dari data contoh, stempel

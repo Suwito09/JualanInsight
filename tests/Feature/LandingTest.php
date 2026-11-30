@@ -23,6 +23,15 @@ class LandingTest extends TestCase
             ->assertDontSee('Lihat Demo');
     }
 
+    public function test_landing_menampilkan_logo_dan_favicon(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('img/logo-jualaninsight.png', false)
+            ->assertSee('rel="icon"', false);
+        $this->assertFileExists(public_path('img/logo-jualaninsight.png'));
+    }
+
     public function test_pengguna_login_dialihkan_dari_landing_ke_dashboard(): void
     {
         $this->seed(DatabaseSeeder::class);

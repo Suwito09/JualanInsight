@@ -124,4 +124,17 @@ class ResetPasswordTest extends TestCase
             ->assertSessionHas('sukses');
         Notification::assertSentTo($user, ResetPassword::class);
     }
+
+    public function test_email_reset_memakai_desain_pasar_dan_subcopy_indonesia(): void
+    {
+        $user = $this->penggunaGmail();
+        $token = Password::createToken($user);
+        $html = (new ResetPassword($token))->toMail($user)->render();
+
+        $this->assertStringContainsString('img/logo-jualaninsight.png', $html);
+        $this->assertStringContainsString('Atur Ulang Kata Sandi', $html);
+        $this->assertStringContainsString('Kalau tombol', $html);
+        $this->assertStringContainsString('Dashboard penjualan untuk warung dan toko kelontong', $html);
+        $this->assertStringNotContainsString("If you're having trouble", $html);
+    }
 }

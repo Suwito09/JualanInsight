@@ -30,7 +30,7 @@ header { background: rgba(253, 243, 227, .9); backdrop-filter: blur(12px); -webk
 header.scrolled { border-bottom-color: var(--ink); box-shadow: 0 8px 24px -16px rgba(31, 42, 29, .4); }
 header .wrap { max-width: 1080px; margin: 0 auto; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .logo { font-size: 1.25rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
-.logo .dotmark { width: 36px; height: 36px; border-radius: 10px; background: var(--hijau); color: #f3ead6; display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: .8rem; flex: none; border: 2px solid var(--ink); }
+.logo .logo-gambar { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .logo em { font-style: normal; color: var(--hijau); }
 .logo:hover { text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: .95rem; }
