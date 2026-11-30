@@ -4,10 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'JualanInsight' }}: Dashboard Penjualan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+<div id="progress" aria-hidden="true"></div>
 <div id="memuat" aria-hidden="true"></div>
 <script>
 // Status loading ringan: bilah tipis di atas saat formulir dikirim atau
@@ -36,10 +40,48 @@ document.addEventListener('click', function (e) {
     }, { threshold: 0.1 });
     els.forEach(function (el) { io.observe(el); });
 })();
+// Bilah progress gulir + bayangan header saat digulir.
+(function () {
+    var bar = document.getElementById('progress');
+    var header = document.querySelector('header');
+    function onScroll() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+        header.classList.toggle('scrolled', h.scrollTop > 8);
+    }
+    document.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+})();
+// Efek ketik di hero landing: bergantian mengetik dan menghapus.
+// Bila pengguna memilih reduced-motion, tampilkan peran pertama saja.
+(function () {
+    var el = document.getElementById('roleText');
+    if (!el) return;
+    var roles = ['mencatat penjualan', 'menjaga stok', 'memberi tahu yang laris', 'menghitung insight otomatis'];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = roles[0];
+        return;
+    }
+    var ri = 0, ci = roles[0].length, deleting = true;
+    el.textContent = roles[0];
+    (function tick() {
+        var word = roles[ri];
+        if (deleting) {
+            ci--;
+            if (ci <= 0) { deleting = false; ri = (ri + 1) % roles.length; word = roles[ri]; ci = 0; }
+        } else {
+            ci++;
+            if (ci >= word.length) { deleting = true; el.textContent = word; setTimeout(tick, 1900); return; }
+        }
+        el.textContent = word.slice(0, ci);
+        setTimeout(tick, deleting ? 45 : 70);
+    })();
+})();
 </script>
 <header>
     <div class="wrap">
-        <a class="logo" href="{{ route('home') }}">Jualan<span>Insight</span></a>
+        <a class="logo" href="{{ route('home') }}"><span class="dotmark">J</span><span>Jualan<em>Insight</em></span></a>
         <nav>
             @auth
                 <a href="{{ route('home') }}">Dashboard</a>
@@ -73,7 +115,11 @@ document.addEventListener('click', function (e) {
     @yield('content')
 </main>
 <footer>
-    JualanInsight: Dashboard penjualan untuk warung dan toko kelontong.
+    <div class="foot">
+        <a class="logo" href="{{ route('home') }}" style="font-size:1.05rem"><span class="dotmark" style="width:30px;height:30px;font-size:.85rem">J</span><span>Jualan<em>Insight</em></span></a>
+        <span>Dashboard penjualan untuk warung dan toko kelontong.</span>
+        <span>© 2026 JualanInsight</span>
+    </div>
 </footer>
 </body>
 </html>

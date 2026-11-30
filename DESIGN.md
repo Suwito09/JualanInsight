@@ -1,65 +1,77 @@
 # DESIGN.md — JualanInsight
 
-Arah desain dari referensi pilihan pemilik: beranda Trello (diamati 30 Nov 2026).
-Bukan untuk meniru Trello, tapi mengambil bahasanya: bersih, tegas, ramah.
+Arah desain dari referensi pilihan pemilik: **web personal bos sendiri,
+https://click-noir.web.id/** (diamati 30 Nov 2026). Bukan meniru isinya, tapi
+mengambil bahasanya: krem hangat, merah-emas, tipografi tebal, dan animasi
+yang hidup.
 
 > Reading this as: landing + dashboard SaaS untuk pemilik warung/toko kelontong,
-> dalam bahasa visual Trello yang bersih, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
-> MOTION naik dari 1 ke 2 pada 30 Nov 2026 karena pemilik minta tampilan
-> lebih animatif: animasi masuk yang halus dan satu gerakan latar yang pelan.
+> dalam bahasa visual web personal bos, dial ENERGY 3 / RHYTHM 3 / MOTION 3.
+
+Catatan: pada 30 Nov 2026 bos berkata "tidak perlu pakai skill ai slop",
+jadi arah ini dibuat langsung dari referensi web personal, tanpa aturan
+skill anti-slop. Yang tetap dijaga: angka dan klaim hanya dari data nyata,
+kontras teks lolos AA, dan semua gerakan mati di reduced-motion.
 
 ## Identitas
 
-- **Suasana:** bersih dan tenang, banyak ruang kosong, tipografi tebal yang tegas,
-  tetap playful lewat sedikit warna cerah. Bukan korporat kaku, bukan pula ramai.
-- **Motif identitas:** kartu putih dengan label warna kecil (seperti kartu to-do),
-  dipakai konsisten di landing dan dashboard. Satu aksen amber (warna logo) hanya
-  di momen kunci.
+- **Suasana:** hangat dan padat isi, krem dengan aksen merah-emas yang tegas.
+  Halaman terasa penuh tapi teratur, tanpa ruang kosong yang menganga.
+- **Motif identitas:** kartu putih dengan garis hangat, label mono kecil,
+  dan satu aksen emas. Dipakai konsisten di landing dan dashboard.
 
-## Palet (maks 2-3 warna inti + 1 aksen)
+## Palet
 
-- Latar: putih dan abu-abu sangat muda (#F4F5F7).
-- Teks: navy gelap (#172B4D), alasan: kontras kuat tapi lembut, terbaca di HP warung.
-- Aksen utama: biru cerah Trello (#0C66E4), alasan: satu warna aksi yang konsisten
-  untuk semua tombol dan tautan.
-- Aksen merek: amber (#F59E0B) hanya di logo dan satu momen kunci per layar.
-- Label status kecil (hijau/kuning/merah) hanya untuk status nyata, bukan hiasan.
+- Latar: krem hangat (#F8F4EF), permukaan putih (#FFFFFF).
+- Teks: cokelat-hitam hangat (#1D130D), sekunder (#3E322A), muted (#756355).
+- Garis: krem gelap (#E7DACB).
+- Merah: #A61C22 (aksi), #C1272D (hover), #7E1218 (dalam), tint #F9E8E4.
+- Emas: #9A7208 (label), #C79A1B (aksen terang), tint #F7EDD3.
+- Label status hanya untuk status nyata (hijau, emas, merah).
 
 ## Tipografi
 
-- Sans-serif sistem, judul tebal warna navy, rata kiri, bukan rata tengah.
-- Label section kecil huruf kapital tebal (contoh: "KENAPA WARUNG BUTUH INI").
-- Alasan: judul besar rata kiri memberi hierarki yang jelas tanpa dekorasi.
+- Plus Jakarta Sans (judul tebal, tracking rapat) + JetBrains Mono
+  (label section, baris peran, marquee).
+- Judul hero besar (clamp 2.4–3.6rem), kata kunci merah dengan garis
+  bawah emas yang tergambar sendiri saat halaman dibuka.
+- Label section mono huruf kapital emas dengan garis merah di depannya.
 
 ## Komponen
 
-- Tombol: persegi panjang solid biru, sudut sedikit membulat (bukan pil),
-  teks putih. Alasan: bentuk tombol tetap terbaca sebagai tombol, bukan hiasan.
-- Kartu: putih, sudut membulat ringan, bayangan lembut secukupnya.
-  Alasan: bayangan menandai elevasi, bukan membuat semua elemen melayang.
-- Hero: dua kolom (teks kiri, visual kanan). Visualnya adalah produk nyata
-  (kartu contoh produk dari data seed), bukan ilustrasi generik.
-- Latar hero: foto asli lorong buah dan sayur di toko kelontong (Ella,
-  Unsplash, photo-1653222470894) dengan lapisan biru tua rata di atasnya
-  supaya teks putih tetap terbaca; fotonya bergerak sangat pelan (ken-burns
-  24 detik). Alasan: foto nyata memberi suasana warung tanpa mengarang visual.
-- Gerakan: animasi masuk hero (naik 0,6 detik), section muncul halus saat
-  digulir (IntersectionObserver), tombol naik 1px saat hover. Semua gerakan
-  mati bila pengguna memilih reduced-motion.
-- Section bergantian putih dan abu-abu muda; SATU section biru besar saja
-  sebagai momen penegas. Alasan: variasi ritme tanpa kehilangan ketenangan.
+- Header: krem tembus pandang + blur, dotmark merah berisi huruf J,
+  bilah progress merah-ke-emas di paling atas.
+- Tombol: merah solid, sudut 14px, bayangan hangat, naik 2px saat hover.
+  Ghost: putih dengan garis krem, hover garis emas.
+- Kartu: putih, garis krem, sudut 16px, bayangan hangat lembut.
+- Hero: dua kolom (teks kiri, foto kanan). Kiri: status pill dengan titik
+  hijau berdenyut, judul besar, baris peran yang mengetik sendiri,
+  4 kartu statistik kecil dari fakta paket (bukan angka karangan).
+  Kanan: bingkai foto (foto asli lorong buah dan sayur, Ella/Unsplash)
+  dengan garis emas di belakangnya, 2 chip mengambang, dan kartu contoh
+  isi toko dari data seed.
+- Marquee: pita merah tua miring -1.1 derajat, teks mono berjalan pelan,
+  berhenti saat di-hover.
+- Section: tag mono emas, judul besar dengan kata merah, isi padat
+  (kartu, langkah 3 kolom, harga, pita CTA merah tua).
+- Footer: garis atas krem, brand, tagline, tahun.
+
+## Gerakan
+
+- Efek ketik di baris peran hero (ketik, jeda, hapus, ganti).
+- Garis bawah emas tergambar sendiri (drawLine).
+- Chip mengambang naik-turun pelan, marquee berjalan 30 detik,
+  section muncul halus saat digulir (reveal + delay bertingkat).
+- Semua gerakan mati bila pengguna memilih reduced-motion.
 
 ## Yang TIDAK dipakai
 
-- Gradient biru-ungu sebagai latar atau tombol (ciri hasil AI).
-- Semua elemen bentuk pil.
-- Badge "Paling populer" dan emoji sebagai ikon.
-- Statistik dan testimoni palsu; angka hanya dari data nyata.
-- Bento grid, terminal palsu, dan grid/dot sebagai latar.
+- Statistik dan testimoni palsu; angka hanya dari data nyata atau fakta paket.
+- Foto atau ilustrasi hasil karangan; visual hero adalah foto asli.
+- Ruang kosong besar antar section; halaman diisi section yang berurutan rapat.
 
 ## Dial
 
-- ENERGY 2 (seimbang: judul tegas, keseluruhan tenang).
-- RHYTHM 2 (section bervariasi secukupnya: hero 2 kolom, section biru, 3 kolom).
-- MOTION 2 (animasi masuk + reveal saat gulir + satu ken-burns pelan di hero;
-  tanpa animasi berulang yang cepat atau berkedip).
+- ENERGY 3 (tegas dan hidup: judul besar, warna kuat, marquee).
+- RHYTHM 3 (hero padat, marquee, section berurutan, pita CTA).
+- MOTION 3 (ketik, gambar garis, chip mengambang, marquee, reveal).
