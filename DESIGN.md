@@ -1,77 +1,82 @@
 # DESIGN.md — JualanInsight
 
-Arah desain dari referensi pilihan pemilik: **web personal bos sendiri,
-https://click-noir.web.id/** (diamati 30 Nov 2026). Bukan meniru isinya, tapi
-mengambil bahasanya: krem hangat, merah-emas, tipografi tebal, dan animasi
-yang hidup.
+Arah desain orisinal dari ide sendiri: **"Pasar"** — warung yang rapi,
+struk belanja, papan harga, dan nomor antrean. Dibuat dari nol pada
+30 Nov 2026 setelah bos berkata tampilan sebelumnya terlalu mirip
+plek-ketiplek dengan web personalnya.
 
-> Reading this as: landing + dashboard SaaS untuk pemilik warung/toko kelontong,
-> dalam bahasa visual web personal bos, dial ENERGY 3 / RHYTHM 3 / MOTION 3.
+> Reading this as: landing + dashboard SaaS untuk pemilik warung/toko
+> kelontong, dalam bahasa visual pasar tradisional yang hangat dan
+> berani, dial ENERGY 3 / RHYTHM 3 / MOTION 2.
 
-Catatan: pada 30 Nov 2026 bos berkata "tidak perlu pakai skill ai slop",
-jadi arah ini dibuat langsung dari referensi web personal, tanpa aturan
-skill anti-slop. Yang tetap dijaga: angka dan klaim hanya dari data nyata,
-kontras teks lolos AA, dan semua gerakan mati di reduced-motion.
+Yang tetap dijaga: angka dan klaim hanya dari data nyata atau fakta
+paket, kontras teks lolos AA, dan semua gerakan mati di reduced-motion.
+Skill anti-slop tidak dipakai, atas perintah bos.
 
 ## Identitas
 
-- **Suasana:** hangat dan padat isi, krem dengan aksen merah-emas yang tegas.
-  Halaman terasa penuh tapi teratur, tanpa ruang kosong yang menganga.
-- **Motif identitas:** kartu putih dengan garis hangat, label mono kecil,
-  dan satu aksen emas. Dipakai konsisten di landing dan dashboard.
+- **Suasana:** pasar pagi yang hangat dan ramai tapi teratur. Kertas
+  krem, hijau daun, oranye, dan kuning — warna dagangan, bukan warna
+  korporat.
+- **Motif identitas:** struk belanja (hero), papan harga (strip mono),
+  tiket antrean (langkah), kartu bergaris tebal dengan bayangan keras.
 
 ## Palet
 
-- Latar: krem hangat (#F8F4EF), permukaan putih (#FFFFFF).
-- Teks: cokelat-hitam hangat (#1D130D), sekunder (#3E322A), muted (#756355).
-- Garis: krem gelap (#E7DACB).
-- Merah: #A61C22 (aksi), #C1272D (hover), #7E1218 (dalam), tint #F9E8E4.
-- Emas: #9A7208 (label), #C79A1B (aksen terang), tint #F7EDD3.
-- Label status hanya untuk status nyata (hijau, emas, merah).
+- Latar: kertas hangat (#FDF3E3), permukaan (#FFFDF7).
+- Teks: hijau-hitam (#1F2A1D), sekunder (#3D4A38), muted (#6B7561).
+- Garis: krem gelap (#E8DCC4).
+- Hijau: #1E6B3A (aksi), #14532D (dalam), tint #E2F2E7.
+- Oranye: #C2410C (teks aksen), #E8590C (stempel dan garis bawah besar).
+- Kuning: #FFC53D (stiker dan tombol CTA), tint #FFF3C4.
+- Label status hanya untuk status nyata.
 
 ## Tipografi
 
-- Plus Jakarta Sans (judul tebal, tracking rapat) + JetBrains Mono
-  (label section, baris peran, marquee).
-- Judul hero besar (clamp 2.4–3.6rem), kata kunci merah dengan garis
-  bawah emas yang tergambar sendiri saat halaman dibuka.
-- Label section mono huruf kapital emas dengan garis merah di depannya.
+- Fraunces (serif, judul besar) — kata kunci miring hijau dengan
+  garis bawah oranye bergelombang yang tergambar sendiri.
+- Plus Jakarta Sans (teks dan tombol).
+- JetBrains Mono (struk, papan harga, nomor tiket, label section).
 
 ## Komponen
 
-- Header: krem tembus pandang + blur, dotmark merah berisi huruf J,
-  bilah progress merah-ke-emas di paling atas.
-- Tombol: merah solid, sudut 14px, bayangan hangat, naik 2px saat hover.
-  Ghost: putih dengan garis krem, hover garis emas.
-- Kartu: putih, garis krem, sudut 16px, bayangan hangat lembut.
-- Hero: dua kolom (teks kiri, foto kanan). Kiri: status pill dengan titik
-  hijau berdenyut, judul besar, baris peran yang mengetik sendiri,
-  4 kartu statistik kecil dari fakta paket (bukan angka karangan).
-  Kanan: bingkai foto (foto asli lorong buah dan sayur, Ella/Unsplash)
-  dengan garis emas di belakangnya, 2 chip mengambang, dan kartu contoh
-  isi toko dari data seed.
-- Marquee: pita merah tua miring -1.1 derajat, teks mono berjalan pelan,
-  berhenti saat di-hover.
-- Section: tag mono emas, judul besar dengan kata merah, isi padat
-  (kartu, langkah 3 kolom, harga, pita CTA merah tua).
-- Footer: garis atas krem, brand, tagline, tahun.
+- Header: kertas tembus pandang + blur, logo kotak hijau berisi "Rp",
+  bilah progress hijau-ke-oranye.
+- Tombol: hijau solid, garis 2px warna tinta, bayangan keras 3px,
+  hover geser -2px. Ghost: kertas dengan garis tinta. CTA akhir:
+  kuning dengan teks tinta.
+- Kartu: putih, garis krem, sudut 18px, bayangan lembut. Kartu
+  landing: garis tinta 2px + bayangan keras 6px, hover geser.
+- Hero: dua kolom. Kiri: stiker kuning miring, judul serif besar,
+  CTA, strip papan harga mono. Kanan: struk belanja yang "tercetak"
+  (item muncul berurutan), total dihitung dari data contoh, stempel
+  LUNAS oranye, ujung struk zigzag, dan polaroid foto toko yang
+  mengintip dari belakang.
+- Pita harga: strip hijau tua miring -1 derajat, teks mono berjalan
+  pelan berisi nama dan harga produk contoh asli, berhenti saat di-hover.
+- Langkah: tiga tiket antrean (No. 001–003) dengan garis putus-putus.
+- Harga: kartu Pro bergaris hijau 3px dengan label PRO.
+- Pita CTA: hijau tua, judul serif krem dengan kata kuning miring.
+- Footer: hijau-hitam dengan teks krem.
 
 ## Gerakan
 
-- Efek ketik di baris peran hero (ketik, jeda, hapus, ganti).
-- Garis bawah emas tergambar sendiri (drawLine).
-- Chip mengambang naik-turun pelan, marquee berjalan 30 detik,
-  section muncul halus saat digulir (reveal + delay bertingkat).
+- Struk "mencetak": item muncul satu per satu, lalu total, lalu
+  stempel LUNAS menghentak masuk.
+- Garis bawah oranye tergambar sendiri saat halaman dibuka.
+- Pita harga berjalan 32 detik, section muncul halus saat digulir.
 - Semua gerakan mati bila pengguna memilih reduced-motion.
 
 ## Yang TIDAK dipakai
 
 - Statistik dan testimoni palsu; angka hanya dari data nyata atau fakta paket.
-- Foto atau ilustrasi hasil karangan; visual hero adalah foto asli.
-- Ruang kosong besar antar section; halaman diisi section yang berurutan rapat.
+- Tiruan web personal bos atau referensi lain; ini bahasa visual sendiri.
+- Foto atau ilustrasi hasil karangan; visual hero adalah foto asli
+  (Ella/Unsplash) dan struk dari data contoh nyata.
 
 ## Dial
 
-- ENERGY 3 (tegas dan hidup: judul besar, warna kuat, marquee).
-- RHYTHM 3 (hero padat, marquee, section berurutan, pita CTA).
-- MOTION 3 (ketik, gambar garis, chip mengambang, marquee, reveal).
+- ENERGY 3 (tegas dan hidup: serif besar, warna kuat, stempel).
+- RHYTHM 3 (hero struk, pita berjalan, section berurutan, pita CTA).
+- MOTION 2 (cetak struk, gambar garis, pita, reveal; tanpa animasi
+  berulang yang cepat atau berkedip).
