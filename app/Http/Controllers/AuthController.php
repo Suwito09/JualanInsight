@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Store;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -41,22 +43,39 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         // Registrasi publik hanya owner; admin hanya dari seeder.
+        // Hari 1-2 SaaS: daftar langsung membuat 1 toko trial 14 hari.
         $data = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
+            'nama_toko' => 'nullable|string|max:120',
+            'telepon' => 'nullable|string|max:20',
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => 'owner',
-        ]);
+        [$user, $store] = DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => 'owner',
+            ]);
+
+            $store = Store::create([
+                'nama' => $data['nama_toko'] ?? "Toko {$data['name']}",
+                'telepon' => $data['telepon'] ?? null,
+                'owner_id' => $user->id,
+                'status' => Store::STATUS_TRIAL,
+                'plan' => Store::PLAN_TRIAL,
+                'trial_ends_at' => now()->addDays(14),
+            ]);
+            $user->update(['store_id' => $store->id]);
+
+            return [$user, $store];
+        });
 
         event(new Registered($user));
         Auth::login($user);
-        AuditLog::record($user, 'registrasi', "Akun owner baru: {$user->email}.");
+        AuditLog::record($user, 'registrasi', "Akun owner baru: {$user->email}. Toko dibuat: {$store->nama} (trial 14 hari).");
         return redirect()->route('verification.notice');
     }
 

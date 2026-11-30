@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\Store;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -42,6 +43,17 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
+        // Hari 1-2 SaaS: semua data seed milik 1 toko demo.
+        $store = Store::create([
+            'nama' => 'Toko Kelontong Demo',
+            'telepon' => null,
+            'owner_id' => $owner->id,
+            'status' => Store::STATUS_TRIAL,
+            'plan' => Store::PLAN_TRIAL,
+            'trial_ends_at' => now()->addDays(14),
+        ]);
+        $owner->update(['store_id' => $store->id]);
+
         // [nama, kategori, harga, bobot, cover stok (hari), lambat?]
         $daftar = [
             ['Beras Premium 5 kg', 'Sembako', 62500, 18, 4, false],
@@ -61,7 +73,7 @@ class DatabaseSeeder extends Seeder
         $produks = [];
         foreach ($daftar as [$nama, $kategori, $harga, $bobot, $cover, $lambat]) {
             $produks[] = [
-                'model' => Product::create(['nama' => $nama, 'kategori' => $kategori, 'harga' => $harga, 'stok' => 0]),
+                'model' => Product::create(['store_id' => $store->id, 'nama' => $nama, 'kategori' => $kategori, 'harga' => $harga, 'stok' => 0]),
                 'bobot' => $bobot,
                 'cover' => $cover,
                 'lambat' => $lambat,
@@ -152,6 +164,6 @@ class DatabaseSeeder extends Seeder
             $p['model']->update(['stok' => $stok]);
         }
 
-        $this->command->info("Seed selesai: 2 pengguna, 12 produk, {$totalTransaksi} transaksi (90 hari).");
+        $this->command->info("Seed selesai: 1 toko, 2 pengguna, 12 produk, {$totalTransaksi} transaksi (90 hari).");
     }
 }

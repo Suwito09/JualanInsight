@@ -30,6 +30,21 @@ php artisan test
 
 Registrasi publik hanya membuat akun owner; admin hanya dari seeder.
 
+## Multi-toko / SaaS — Hari 1–2 (30 Nov 2026)
+
+Satu instalasi dipakai banyak toko. Setiap toko punya baris sendiri di tabel
+`stores` (nama, WA, `owner_id`, `status` trial/aktif/telat/dibekukan,
+`plan` trial/pro, `trial_ends_at`), dan `products` + `users` punya
+`store_id`. Daftar baru otomatis membuat 1 toko trial 14 hari
+(`AuthController::register`, nama toko boleh kosong — default "Toko {nama}").
+Dashboard, insight, daftar produk, dan transaksi selalu difilter ke toko
+pengguna yang login (`InsightService::*($days, $storeId)`); admin platform
+(`store_id` null) melihat semua toko. Membuka / mengedit / menjual produk
+toko lain ditolak 403 di server, bukan cuma disembunyikan di tampilan.
+Migrasi `2026_11_30_000002` memindahkan produk lama ke satu toko "Toko Demo"
+supaya data lama tidak hilang. Status trial belum memblokir apa pun —
+pembekuan & pembayaran baru di Hari 8–10 rencana SaaS.
+
 ## Fitur
 
 - **Dashboard** — kartu ringkasan (omzet hari ini, 7 hari, 30 hari, total
@@ -95,8 +110,9 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
   di luar rumus di atas, dan tidak ada integrasi AI eksternal.
 - **Data seed adalah simulasi**, bukan data toko sungguhan — cocok untuk demo
   dan portfolio, bukan untuk keputusan bisnis nyata.
-- **Toko tunggal** — semua pengguna melihat data toko yang sama (tidak ada
-  pemisahan multi-toko).
+- **Multi-toko sudah ada, pembayaran belum** — data sudah dipisah per toko
+  (Hari 1–2), tapi belum ada langganan berbayar, pengingat trial, atau
+  pembekuan akun. Itu Hari 8–10 rencana SaaS.
 - **Harga jual tetap** — tidak ada riwayat perubahan harga produk; transaksi
   mencatat harga produk saat itu.
 - **Tidak ada gateway pembayaran** — aplikasi ini hanya mencatat penjualan,
@@ -106,7 +122,7 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Pertanyaan terbuka (belum diputuskan)
 
-- Apakah perlu multi-toko (satu akun owner = satu toko) atau tetap toko tunggal?
+- Multi-toko sudah diputuskan (Hari 1–2): satu akun owner = satu toko.
 - Apakah harga produk boleh berubah dan riwayat harganya perlu disimpan?
 - Apakah perlu target omzet bulanan dan peringatan bila di bawah target?
 - Apakah perlu notifikasi (mis. email) saat stok menipis, atau cukup tampil di dashboard?
@@ -114,9 +130,11 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-23 test, 84 assertions — `tests/Feature/DashboardTest.php`,
+30 test, 114 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
-`tests/Feature/ProductTest.php`.
+`tests/Feature/ProductTest.php`,
+`tests/Feature/StoreIsolationTest.php`. Terakhir lulus semua pada
+30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,
 ekspor CSV, dan guest tidak bisa mengakses dashboard tanpa login. ProductTest
@@ -124,3 +142,14 @@ mencakup: edit produk berhasil, edit dengan harga tidak valid ditolak, hapus
 produk tanpa riwayat berhasil, hapus produk ber-riwayat ditolak dan produk
 tetap ada, produk nonaktif hilang dari tambah transaksi tapi riwayat tetap
 ada (dan bisa diaktifkan kembali), serta guest tidak bisa akses edit/hapus.
+StoreIsolationTest (Hari 1–2) mencakup: daftar membuat toko trial 14 hari,
+produk / transaksi toko lain ditolak 403, daftar produk & dashboard hanya
+menampilkan toko sendiri, produk baru otomatis milik toko sendiri, dan
+insight hanya menghitung toko sendiri.
+
+> Catatan verifikasi 30 Nov 2026: PHP 8.4.28 dipasang di mesin ini dari
+> repo Sury (atas perintah bos, setelah peringatan keamanan keyring).
+> `php8.4 artisan test` lulus 30/30, `php8.4 artisan migrate:fresh --seed`
+> jalan (1 toko, 2 pengguna, 12 produk). Perintah test ke depan:
+> `php8.4 artisan test` — `php` biasa masih 8.3 dan akan ditolak vendor
+> (butuh >= 8.4.1).

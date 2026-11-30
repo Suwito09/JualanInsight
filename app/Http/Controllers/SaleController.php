@@ -10,6 +10,20 @@ use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
 {
+    /** store_id pengguna login; null = admin platform (lihat semua toko). */
+    private function storeId(Request $request): ?int
+    {
+        return $request->user()->isAdmin() ? null : $request->user()->store_id;
+    }
+
+    /** Batasi query penjualan ke produk milik satu toko. */
+    private function scopeToStore($query, ?int $storeId)
+    {
+        return $storeId
+            ? $query->whereHas('product', fn ($p) => $p->where('store_id', $storeId))
+            : $query;
+    }
+
     public function index(Request $request)
     {
         $dari = $request->query('dari');
@@ -17,7 +31,7 @@ class SaleController extends Controller
         $productId = $request->query('produk');
         $channel = $request->query('channel');
 
-        $q = Sale::with('product')->orderByDesc('sold_at');
+        $q = $this->scopeToStore(Sale::with('product')->orderByDesc('sold_at'), $this->storeId($request));
         if ($dari) {
             $q->whereDate('sold_at', '>=', $dari);
         }
@@ -37,15 +51,15 @@ class SaleController extends Controller
         return view('sales.index', [
             'sales' => $sales,
             'totalOmzet' => $totalOmzet,
-            'produks' => Product::orderBy('nama')->get(),
+            'produks' => Product::forStore($this->storeId($request))->orderBy('nama')->get(),
             'filter' => ['dari' => $dari, 'sampai' => $sampai, 'produk' => $productId, 'channel' => $channel],
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         // Hanya produk aktif yang bisa dipilih — produk nonaktif tidak dijual lagi.
-        return view('sales.create', ['produks' => Product::aktif()->orderBy('nama')->get()]);
+        return view('sales.create', ['produks' => Product::forStore($this->storeId($request))->aktif()->orderBy('nama')->get()]);
     }
 
     public function store(Request $request)
@@ -58,6 +72,11 @@ class SaleController extends Controller
         ]);
 
         $product = Product::findOrFail($data['product_id']);
+
+        // Hari 1-2 SaaS: tidak boleh menjual produk toko lain.
+        if (! $request->user()->isAdmin() && $product->store_id !== $request->user()->store_id) {
+            abort(403, 'Produk ini milik toko lain.');
+        }
 
         if (! $product->aktif) {
             return back()->withErrors(['product_id' => "Produk {$product->nama} sudah nonaktif dan tidak dijual lagi."])->withInput();
@@ -98,7 +117,7 @@ class SaleController extends Controller
         $productId = $request->query('produk');
         $channel = $request->query('channel');
 
-        $q = Sale::with('product')->orderBy('sold_at');
+        $q = $this->scopeToStore(Sale::with('product')->orderBy('sold_at'), $this->storeId($request));
         if ($dari) {
             $q->whereDate('sold_at', '>=', $dari);
         }

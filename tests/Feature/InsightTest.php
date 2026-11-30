@@ -56,7 +56,12 @@ class InsightTest extends TestCase
 
         $this->assertNotEmpty($anomali, 'Hari lonjakan 40 hari lalu seharusnya terdeteksi sebagai anomali.');
         $detail = implode(' ', array_column($anomali, 'detail'));
-        $this->assertStringContainsString('1.564.500', $detail);
+        // Jangan hardcode angka: omzet hari lonjakan ikut berubah menurut
+        // hari dalam seminggu saat seed dijalankan (pernah 1.564.500 pada
+        // 29 Nov, 1.545.000 pada 30 Nov). Hitung dari database.
+        $omzetLonjakan = (int) \App\Models\Sale::whereDate('sold_at', now()->subDays(40)->toDateString())
+            ->sum(\Illuminate\Support\Facades\DB::raw('jumlah * harga_saat_jual'));
+        $this->assertStringContainsString(number_format($omzetLonjakan, 0, ',', '.'), $detail);
     }
 
     public function test_insight_pertumbuhan_dan_tersibuk_muncul_pada_periode_30_hari(): void

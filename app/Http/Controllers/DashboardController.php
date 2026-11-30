@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    /** store_id pengguna login; null = admin platform (lihat semua toko). */
+    private function storeId(Request $request): ?int
+    {
+        return $request->user()->isAdmin() ? null : $request->user()->store_id;
+    }
+
     public function index(Request $request)
     {
         $days = (int) $request->query('periode', 30);
@@ -14,16 +20,17 @@ class DashboardController extends Controller
             $days = 30;
         }
         $kategori = $request->query('kategori');
+        $storeId = $this->storeId($request);
 
-        $ringkasan = InsightService::ringkasan($days);
-        $tren = InsightService::trenHarian($days);
-        $terlaris = InsightService::produkTerlaris($days);
-        $lambat = InsightService::produkLambat($days);
-        $kategoris = \App\Models\Product::select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
+        $ringkasan = InsightService::ringkasan($days, $storeId);
+        $tren = InsightService::trenHarian($days, $storeId);
+        $terlaris = InsightService::produkTerlaris($days, 5, $storeId);
+        $lambat = InsightService::produkLambat($days, 5, $storeId);
+        $kategoris = \App\Models\Product::forStore($storeId)->select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
         // Tren difilter kategori bila diminta (untuk grafik saja).
         if ($kategori) {
-            $tren = $this->trenPerKategori($days, $kategori);
+            $tren = $this->trenPerKategori($days, $kategori, $storeId);
         }
 
         return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat'));
@@ -38,17 +45,18 @@ class DashboardController extends Controller
 
         return view('dashboard.insights', [
             'days' => $days,
-            'insights' => InsightService::semua($days),
+            'insights' => InsightService::semua($days, $this->storeId($request)),
         ]);
     }
 
     /** Tren harian yang hanya menghitung penjualan produk dari satu kategori. */
-    private function trenPerKategori(int $days, string $kategori): array
+    private function trenPerKategori(int $days, string $kategori, ?int $storeId = null): array
     {
         $p = InsightService::periode($days);
         $rows = \App\Models\Sale::join('products', 'products.id', '=', 'sales.product_id')
             ->select(\DB::raw("DATE(sold_at) as tanggal"), \DB::raw('SUM(jumlah * harga_saat_jual) as omzet'))
             ->where('products.kategori', $kategori)
+            ->when($storeId, fn ($q) => $q->where('products.store_id', $storeId))
             ->whereDate('sold_at', '>=', $p['dari']->toDateString())
             ->whereDate('sold_at', '<=', $p['sampai']->toDateString())
             ->groupBy('tanggal')->orderBy('tanggal')->pluck('omzet', 'tanggal')->all();

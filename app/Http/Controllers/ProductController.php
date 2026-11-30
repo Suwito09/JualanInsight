@@ -8,11 +8,28 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    /**
+     * Hari 1-2 SaaS: tolak akses ke produk toko lain (403), bukan cuma
+     * sembunyikan dari daftar. Admin platform boleh melihat semua toko.
+     */
+    private function authorizeProduct(Request $request, Product $product): void
+    {
+        $user = $request->user();
+        if (! $user->isAdmin() && $product->store_id !== $user->store_id) {
+            abort(403, 'Produk ini milik toko lain.');
+        }
+    }
+
+    private function storeId(Request $request): ?int
+    {
+        return $request->user()->isAdmin() ? null : $request->user()->store_id;
+    }
+
     public function index(Request $request)
     {
         $kategori = $request->query('kategori');
         $status = $request->query('status', 'semua');
-        $q = Product::query()->orderBy('nama');
+        $q = Product::forStore($this->storeId($request))->orderBy('nama');
         if ($kategori) {
             $q->where('kategori', $kategori);
         }
@@ -21,7 +38,7 @@ class ProductController extends Controller
         } elseif ($status === 'nonaktif') {
             $q->where('aktif', false);
         }
-        $kategoris = Product::select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
+        $kategoris = Product::forStore($this->storeId($request))->select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
         return view('products.index', [
             'produks' => $q->get(),
@@ -33,6 +50,7 @@ class ProductController extends Controller
 
     public function show(Product $product, Request $request)
     {
+        $this->authorizeProduct($request, $product);
         $days = (int) $request->query('periode', 30);
         if (! in_array($days, [7, 30, 90], true)) {
             $days = 30;
@@ -67,19 +85,28 @@ class ProductController extends Controller
             'stok' => 'required|integer|min:0',
         ]);
 
+        $storeId = $this->storeId($request) ?? \App\Models\Store::first()?->id;
+        if (! $storeId) {
+            abort(403, 'Akun ini belum punya toko. Daftar dulu sebagai pemilik toko.');
+        }
+        $data['store_id'] = $storeId;
+
         $product = Product::create($data);
         AuditLog::record($request->user(), 'tambah_produk', "Produk baru: {$product->nama} (Rp" . number_format($product->harga, 0, ',', '.') . ", stok {$product->stok}).");
 
         return redirect()->route('products.show', $product)->with('sukses', "Produk {$product->nama} ditambahkan.");
     }
 
-    public function edit(Product $product)
+    public function edit(Product $product, Request $request)
     {
+        $this->authorizeProduct($request, $product);
+
         return view('products.edit', ['product' => $product]);
     }
 
     public function update(Request $request, Product $product)
     {
+        $this->authorizeProduct($request, $product);
         $data = $request->validate([
             'nama' => 'required|string|max:120',
             'kategori' => 'required|string|max:50',
@@ -102,6 +129,7 @@ class ProductController extends Controller
      */
     public function destroy(Request $request, Product $product)
     {
+        $this->authorizeProduct($request, $product);
         if ($product->punyaRiwayat()) {
             return back()->withErrors([
                 'hapus' => "Produk {$product->nama} tidak bisa dihapus karena sudah ada riwayat penjualan. Nonaktifkan saja supaya tidak muncul lagi di tambah transaksi, riwayatnya tetap tersimpan.",
@@ -118,6 +146,7 @@ class ProductController extends Controller
     /** Alihkan status aktif/nonaktif. Riwayat penjualan produk tetap ada. */
     public function toggleAktif(Request $request, Product $product)
     {
+        $this->authorizeProduct($request, $product);
         $product->update(['aktif' => ! $product->aktif]);
         $aksi = $product->aktif ? 'aktifkan_produk' : 'nonaktifkan_produk';
         $kata = $product->aktif ? 'diaktifkan kembali' : 'dinonaktifkan';

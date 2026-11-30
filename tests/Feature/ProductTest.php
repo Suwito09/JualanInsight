@@ -60,7 +60,9 @@ class ProductTest extends TestCase
 
     public function test_hapus_produk_tanpa_riwayat_penjualan_berhasil(): void
     {
+        // Hari 1-2 SaaS: produk baru harus milik toko owner yang menghapusnya.
         $produk = Product::create([
+            'store_id' => $this->owner()->store_id,
             'nama' => 'Produk Coba Hapus',
             'kategori' => 'Lainnya',
             'harga' => 5000,

@@ -42,25 +42,51 @@ class InsightService
         return ['dari' => $dari, 'sampai' => $sampai];
     }
 
+    /**
+     * Hari 1-2 SaaS: semua hitung insight dibatasi ke satu toko.
+     * $storeId null = semua toko (dipakai admin & test lama yang belum
+     * mengenal toko). Controller selalu mengisi $storeId dari pengguna
+     * yang login, jadi toko tidak pernah melihat data toko lain.
+     */
+    private static function salesQuery(?int $storeId)
+    {
+        $q = Sale::query();
+        if ($storeId) {
+            $q->whereHas('product', fn ($p) => $p->where('store_id', $storeId));
+        }
+
+        return $q;
+    }
+
+    private static function productsQuery(?int $storeId)
+    {
+        $q = Product::query();
+        if ($storeId) {
+            $q->where('store_id', $storeId);
+        }
+
+        return $q;
+    }
+
     /** Kartu ringkasan dashboard. Semua angka dihitung dari database. */
-    public static function ringkasan(int $days): array
+    public static function ringkasan(int $days, ?int $storeId = null): array
     {
         $p = self::periode($days);
         $dari = $p['dari']->toDateString();
         $sampai = $p['sampai']->toDateString();
 
-        $omzetHariIni = (int) Sale::whereDate('sold_at', Carbon::today()->toDateString())
+        $omzetHariIni = (int) self::salesQuery($storeId)->whereDate('sold_at', Carbon::today()->toDateString())
             ->sum(DB::raw('jumlah * harga_saat_jual'));
-        $omzet7 = (int) Sale::whereDate('sold_at', '>=', Carbon::today()->subDays(6)->toDateString())
+        $omzet7 = (int) self::salesQuery($storeId)->whereDate('sold_at', '>=', Carbon::today()->subDays(6)->toDateString())
             ->sum(DB::raw('jumlah * harga_saat_jual'));
-        $omzet30 = (int) Sale::whereDate('sold_at', '>=', Carbon::today()->subDays(29)->toDateString())
-            ->sum(DB::raw('jumlah * harga_saat_jual'));
-
-        $transaksi = Sale::whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)->count();
-        $omzetPeriode = (int) Sale::whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
+        $omzet30 = (int) self::salesQuery($storeId)->whereDate('sold_at', '>=', Carbon::today()->subDays(29)->toDateString())
             ->sum(DB::raw('jumlah * harga_saat_jual'));
 
-        $terlaris = Sale::select('product_id', DB::raw('SUM(jumlah) as total_qty'))
+        $transaksi = self::salesQuery($storeId)->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)->count();
+        $omzetPeriode = (int) self::salesQuery($storeId)->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
+            ->sum(DB::raw('jumlah * harga_saat_jual'));
+
+        $terlaris = self::salesQuery($storeId)->select('product_id', DB::raw('SUM(jumlah) as total_qty'))
             ->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
             ->groupBy('product_id')->orderByDesc('total_qty')->first();
 
@@ -77,10 +103,10 @@ class InsightService
     }
 
     /** Omzet per hari pada periode (untuk grafik tren). */
-    public static function trenHarian(int $days): array
+    public static function trenHarian(int $days, ?int $storeId = null): array
     {
         $p = self::periode($days);
-        $rows = Sale::select(DB::raw("DATE(sold_at) as tanggal"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'))
+        $rows = self::salesQuery($storeId)->select(DB::raw("DATE(sold_at) as tanggal"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'))
             ->whereDate('sold_at', '>=', $p['dari']->toDateString())
             ->whereDate('sold_at', '<=', $p['sampai']->toDateString())
             ->groupBy('tanggal')->orderBy('tanggal')->pluck('omzet', 'tanggal')->all();
@@ -95,10 +121,10 @@ class InsightService
     }
 
     /** Produk terlaris pada periode (urut jumlah pcs). */
-    public static function produkTerlaris(int $days, int $limit = 5): array
+    public static function produkTerlaris(int $days, int $limit = 5, ?int $storeId = null): array
     {
         $p = self::periode($days);
-        $rows = Sale::select('product_id', DB::raw('SUM(jumlah) as qty'), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'))
+        $rows = self::salesQuery($storeId)->select('product_id', DB::raw('SUM(jumlah) as qty'), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'))
             ->whereDate('sold_at', '>=', $p['dari']->toDateString())
             ->whereDate('sold_at', '<=', $p['sampai']->toDateString())
             ->groupBy('product_id')->orderByDesc('qty')->limit($limit)->get();
@@ -111,16 +137,16 @@ class InsightService
     }
 
     /** Produk dengan penjualan paling sedikit pada periode (termasuk yang 0). */
-    public static function produkLambat(int $days, int $limit = 5): array
+    public static function produkLambat(int $days, int $limit = 5, ?int $storeId = null): array
     {
         $p = self::periode($days);
-        $terjual = Sale::select('product_id', DB::raw('SUM(jumlah) as qty'))
+        $terjual = self::salesQuery($storeId)->select('product_id', DB::raw('SUM(jumlah) as qty'))
             ->whereDate('sold_at', '>=', $p['dari']->toDateString())
             ->whereDate('sold_at', '<=', $p['sampai']->toDateString())
             ->groupBy('product_id')->pluck('qty', 'product_id')->all();
 
         $out = [];
-        foreach (Product::orderBy('nama')->get() as $produk) {
+        foreach (self::productsQuery($storeId)->orderBy('nama')->get() as $produk) {
             $out[] = ['produk' => $produk, 'qty' => (int) ($terjual[$produk->id] ?? 0)];
         }
         usort($out, fn ($a, $b) => $a['qty'] <=> $b['qty']);
@@ -132,7 +158,7 @@ class InsightService
      * Semua insight untuk periode terpilih.
      * Setiap insight: ['jenis', 'level' (baik|info|peringatan), 'judul', 'detail', 'cara_hitung'].
      */
-    public static function semua(int $days): array
+    public static function semua(int $days, ?int $storeId = null): array
     {
         $insights = [];
         $p = self::periode($days);
@@ -143,7 +169,7 @@ class InsightService
         $sebelumDari = $p['dari']->copy()->subDays($days)->toDateString();
         $sebelumSampai = $p['dari']->copy()->subDay()->toDateString();
         $terbaik = null;
-        foreach (Product::all() as $produk) {
+        foreach (self::productsQuery($storeId)->get() as $produk) {
             $sekarang = $produk->terjual($dari, $sampai);
             $lalu = $produk->terjual($sebelumDari, $sebelumSampai);
             if ($lalu > 0 && $sekarang >= 5) {
@@ -167,7 +193,7 @@ class InsightService
 
         // --- 2. Produk lambat: tidak terjual 14 hari terakhir ---
         $batasLambat = Carbon::today()->subDays(self::SLOW_DAYS - 1)->toDateString();
-        foreach (Product::orderBy('nama')->get() as $produk) {
+        foreach (self::productsQuery($storeId)->orderBy('nama')->get() as $produk) {
             $terakhir = Sale::where('product_id', $produk->id)->max('sold_at');
             $hariSejak = $terakhir ? Carbon::parse($terakhir)->startOfDay()->diffInDays(Carbon::today()) : null;
             if ($hariSejak === null || $hariSejak >= self::SLOW_DAYS) {
@@ -185,10 +211,10 @@ class InsightService
         }
 
         // --- 3. Hari & jam tersibuk ---
-        $perHari = Sale::select(DB::raw("strftime('%w', sold_at) as hari"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
+        $perHari = self::salesQuery($storeId)->select(DB::raw("strftime('%w', sold_at) as hari"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
             ->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
             ->groupBy('hari')->orderByDesc('omzet')->get();
-        $perJam = Sale::select(DB::raw("CAST(strftime('%H', sold_at) AS INTEGER) as jam"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
+        $perJam = self::salesQuery($storeId)->select(DB::raw("CAST(strftime('%H', sold_at) AS INTEGER) as jam"), DB::raw('SUM(jumlah * harga_saat_jual) as omzet'), DB::raw('COUNT(*) as transaksi'))
             ->whereDate('sold_at', '>=', $dari)->whereDate('sold_at', '<=', $sampai)
             ->groupBy('jam')->orderByDesc('omzet')->get();
         $namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -205,7 +231,7 @@ class InsightService
         }
 
         // --- 4. Anomali harian: omzet di luar rata-rata ± 2× simpangan baku ---
-        $tren = self::trenHarian($days);
+        $tren = self::trenHarian($days, $storeId);
         $nilai = array_column($tren, 'omzet');
         $n = count($nilai);
         if ($n >= 7) {
@@ -236,7 +262,7 @@ class InsightService
         }
 
         // --- 5. Rekomendasi restock: stok < 7 hari penjualan rata-rata ---
-        foreach (Product::orderBy('nama')->get() as $produk) {
+        foreach (self::productsQuery($storeId)->orderBy('nama')->get() as $produk) {
             $terjualPeriode = $produk->terjual($dari, $sampai);
             $rataHarian = $terjualPeriode / $days;
             if ($rataHarian > 0) {

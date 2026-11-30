@@ -3,13 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    protected $fillable = ['nama', 'kategori', 'harga', 'stok', 'aktif'];
+    protected $fillable = ['store_id', 'nama', 'kategori', 'harga', 'stok', 'aktif'];
 
     protected $casts = ['aktif' => 'boolean'];
+
+    public function store(): BelongsTo { return $this->belongsTo(Store::class); }
+
+    /** Hanya produk dari satu toko. Null = semua toko (dipakai admin). */
+    public function scopeForStore($query, ?int $storeId)
+    {
+        return $storeId ? $query->where('store_id', $storeId) : $query;
+    }
 
     /** Hanya produk yang masih dijual (bisa dipilih saat mencatat transaksi). */
     public function scopeAktif($query)
