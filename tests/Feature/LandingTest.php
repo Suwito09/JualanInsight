@@ -20,7 +20,7 @@ class LandingTest extends TestCase
             ->assertSee('Dashboard penjualan')
             ->assertSee('Insight otomatis')
             ->assertSee('Impor dari CSV')
-            ->assertSee('Lihat Demo');
+            ->assertDontSee('Lihat Demo');
     }
 
     public function test_pengguna_login_dialihkan_dari_landing_ke_dashboard(): void

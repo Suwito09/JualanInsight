@@ -10,6 +10,5 @@
     <input type="password" name="password" id="password" required>
     <p><button type="submit">Masuk</button></p>
     <p class="meta">Belum punya akun? <a href="{{ route('register') }}">Daftar sebagai pemilik toko</a>.</p>
-    <p class="meta">Akun demo: admin@demo.local / owner@demo.local (password ada di README proyek).</p>
 </form>
 @endsection

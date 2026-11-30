@@ -2,7 +2,7 @@
 
 @section('content')
 <h1>Insight Otomatis dari Data</h1>
-<p class="meta">Temuan yang dihitung langsung dari data penjualan toko — <strong>bukan</strong> dari model AI eksternal dan tanpa layanan berbayar. Setiap insight menampilkan angka pendukung dan cara hitungnya supaya bisa diperiksa ulang.</p>
+<p class="meta">Temuan yang dihitung langsung dari data penjualan tokomu. Setiap insight menampilkan angka pendukung dan cara hitungnya supaya bisa diperiksa ulang.</p>
 
 <div class="tabs">
     @foreach([7, 30, 90] as $p)
@@ -37,6 +37,5 @@
         <li><strong>Anomali harian</strong> — hari yang omzetnya di luar rata-rata ± 2× simpangan baku.</li>
         <li><strong>Rekomendasi restock</strong> — produk yang stoknya tinggal kurang dari 7 hari penjualan rata-rata.</li>
     </ol>
-    <p class="meta">Rumus lengkap tiap insight ada di <code>app/Services/InsightService.php</code> dan README proyek.</p>
 </div>
 @endsection

@@ -43,7 +43,7 @@
     @yield('content')
 </main>
 <footer>
-    JualanInsight — Dashboard monitoring penjualan toko. Insight dihitung otomatis dari data penjualan (berbasis aturan, bukan model AI eksternal). Data seed adalah simulasi 90 hari.
+    JualanInsight — Dashboard penjualan untuk warung dan toko kelontong.
 </footer>
 </body>
 </html>

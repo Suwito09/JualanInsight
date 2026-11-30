@@ -72,6 +72,26 @@ produk oleh admin diam-diam memakai toko pertama). Percobaan membuka
 produk atau menjual produk toko lain ditolak 403 dan dicatat di audit
 log toko korban.
 
+## Deploy — Hari 12 (30 Nov 2026)
+
+Live di http://43.134.181.65 (Tencent Cloud CVM, Singapore, Ubuntu 26.04,
+PHP 8.5.4, nginx 1.28.3, MySQL 8.4, Laravel 13.44.1 production). Repo
+di-clone dari GitHub (commit 05a0169), `composer install --no-dev`,
+migrasi MySQL jalan semua (14 tabel), database bersih tanpa seed —
+pendaftaran dari HP adalah cara masuk pertama. Cron: `schedule:run`
+tiap menit (pengingat & pembekuan Hari 10) + backup MySQL harian
+02:00 (disimpan 7 hari di ~/backup). HTTPS sudah hidup: https://startup.click-noir.web.id (Let's Encrypt,
+berlaku sampai 28 Feb 2027, auto-renew oleh certbot; HTTP dialihkan
+ke HTTPS). Subdomain dipilih bos 30 Nov 2026; DNS A record sempat
+salah ketik ke 43.143.181.65 lalu diperbaiki ke 43.134.181.65.
+Catatan jujur: email masih mail driver `log` (SMTP asli belum
+dipasang), dan tombol demo login di landing tidak berfungsi karena
+tidak ada akun demo di database live (daftar akun baru saja).
+Webhook Midtrans inbound bisa diuji di sini — tinggal set
+notification URL di dashboard Midtrans ke
+https://startup.click-noir.web.id/webhook/midtrans lalu bayar
+sekali lewat aplikasi live.
+
 ## Dashboard Bos — Hari 11 (30 Nov 2026)
 
 Halaman `/admin` (khusus admin platform) menampilkan metrik bisnis yang

@@ -17,6 +17,6 @@
     <label for="password_confirmation">Ulangi password</label>
     <input type="password" name="password_confirmation" id="password_confirmation" required>
     <p><button type="submit">Daftar</button></p>
-    <p class="meta">Pendaftaran publik hanya untuk peran pemilik toko (owner). Akun admin hanya dibuat lewat seeder.</p>
+    <p class="meta">Pendaftaran ini khusus untuk pemilik toko.</p>
 </form>
 @endsection
