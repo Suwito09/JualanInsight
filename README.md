@@ -72,6 +72,33 @@ produk oleh admin diam-diam memakai toko pertama). Percobaan membuka
 produk atau menjual produk toko lain ditolak 403 dan dicatat di audit
 log toko korban.
 
+## Landing + Impor CSV — Hari 6–7 (30 Nov 2026)
+
+Root `/` sekarang landing publik: masalah warung, 3 fitur utama
+(dashboard, insight otomatis, impor CSV), harga Trial gratis 14 hari dan
+Pro Rp49.000/bulan, tombol "Coba 14 Hari Gratis" dan "Lihat Demo"
+(login demo satu klik sebagai owner@demo.local). Pengguna login
+dialihkan dari `/` ke `/dashboard` (dulu dashboard ada di `/`).
+Impor produk dari CSV di `/produk/impor` dengan template yang bisa
+diunduh (`/produk/template.csv`, kolom nama, kategori, harga, stok):
+baris rusak (nama kosong, harga/stok tidak valid, produk sudah ada,
+batas paket trial tercapai) dilewati dan dilaporkan per baris, bukan
+menggagalkan seluruh file. Impor menghormati batas paket Hari 5.
+
+## Batas Paket — Hari 5 (30 Nov 2026)
+
+Trial: maks 50 produk dan 1 pengguna; Pro Rp49.000/bulan: produk tanpa
+batas dan 3 pengguna (`Store::batasProduk()`, `batasPengguna()`,
+`bolehTambahProduk()`, `bolehTambahPengguna()`, `infoPaket()`). Produk
+ke-51 di toko trial ditolak dengan pesan yang jelas (bukan error kasar)
+dan jumlah produk tetap 50. Banner upgrade muncul di dashboard dan
+halaman produk saat pemakaian >= 80% batas ("hampir penuh") atau sudah
+penuh. Catatan jujur: belum ada alur tambah pengguna ke toko (pendaftaran
+selalu membuat toko baru), jadi batas pengguna baru terpasang sebagai
+aturan di model (`bolehTambahPengguna()`), belum ada UI yang memakainya.
+Tombol upgrade belum mengarah ke mana-mana — pembayaran online baru
+dibangun di Hari 8–9.
+
 ## Fitur
 
 - **Dashboard** — kartu ringkasan (omzet hari ini, 7 hari, 30 hari, total
@@ -157,12 +184,18 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-38 test, 167 assertions — `tests/Feature/DashboardTest.php`,
+55 test, 279 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
 `tests/Feature/ProductTest.php`,
 `tests/Feature/StoreIsolationTest.php`,
 `tests/Feature/OnboardingTest.php`,
-`tests/Feature/AuditPerTokoTest.php`. Terakhir lulus semua pada
+`tests/Feature/AuditPerTokoTest.php`,
+`tests/Feature/BatasPaketTest.php`,
+`tests/Feature/AlurTest.php` (alur end-to-end warung baru: daftar →
+verifikasi email → onboarding → produk → penjualan → insight → keluar →
+masuk lagi),
+`tests/Feature/LandingTest.php`,
+`tests/Feature/ImporCsvTest.php`. Terakhir lulus semua pada
 30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,

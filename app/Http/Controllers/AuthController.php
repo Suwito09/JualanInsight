@@ -82,6 +82,23 @@ class AuthController extends Controller
         return redirect()->route('verification.notice');
     }
 
+    /** Hari 6-7 SaaS: masuk demo satu klik dari landing (akun demo publik). */
+    public function demoLogin(Request $request)
+    {
+        $demo = User::where('email', 'owner@demo.local')->first();
+        if (! $demo) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun demo belum tersedia (database belum di-seed).',
+            ]);
+        }
+
+        Auth::login($demo);
+        $request->session()->regenerate();
+        AuditLog::record($demo, 'login', 'Masuk lewat akun demo dari landing.');
+
+        return redirect()->route('home');
+    }
+
     public function logout(Request $request)
     {
         AuditLog::record(Auth::user(), 'logout', 'Pengguna logout.');

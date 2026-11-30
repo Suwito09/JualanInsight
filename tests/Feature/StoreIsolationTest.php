@@ -181,7 +181,7 @@ class StoreIsolationTest extends TestCase
         $this->assertSame($ringkasanA['total_transaksi'] + $ringkasanB['total_transaksi'], $ringkasanSemua['total_transaksi']);
 
         // Dashboard B tidak menampilkan produk terlaris A.
-        $this->actingAs($ownerB)->get('/?periode=30')
+        $this->actingAs($ownerB)->get('/dashboard?periode=30')
             ->assertOk()
             ->assertDontSee('Beras Premium 5 kg');
     }

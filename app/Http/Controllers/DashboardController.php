@@ -35,12 +35,15 @@ class DashboardController extends Controller
         }
 
         // Hari 3 SaaS: banner onboarding untuk owner yang belum selesai.
+        // Hari 5 SaaS: banner batas paket trial.
         $onboarding = null;
+        $paket = null;
         if (! $request->user()->isAdmin() && $request->user()->store) {
             $onboarding = OnboardingService::langkah($request->user()->store);
+            $paket = $request->user()->store->infoPaket();
         }
 
-        return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat', 'onboarding'));
+        return view('dashboard.index', compact('days', 'kategori', 'kategoris', 'ringkasan', 'tren', 'terlaris', 'lambat', 'onboarding', 'paket'));
     }
 
     public function insights(Request $request)

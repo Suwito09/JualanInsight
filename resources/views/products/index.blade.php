@@ -4,6 +4,8 @@
 <h1>Produk</h1>
 <p class="meta">{{ $produks->count() }} produk di katalog toko.</p>
 
+@include('partials.banner-paket')
+
 <form class="filter kartu" method="GET" action="{{ route('products.index') }}">
     <div>
         <label for="kategori">Kategori</label>
@@ -22,7 +24,10 @@
             <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
         </select>
     </div>
-    <div><a class="btn" href="{{ route('products.create') }}">+ Tambah Produk</a></div>
+    <div>
+        <a class="btn" href="{{ route('products.create') }}">+ Tambah Produk</a>
+        <a class="btn ghost" href="{{ route('products.importForm') }}">Impor CSV</a>
+    </div>
 </form>
 
 <table class="kartu">

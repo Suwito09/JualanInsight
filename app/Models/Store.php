@@ -17,6 +17,73 @@ class Store extends Model
     public const PLAN_TRIAL = 'trial';
     public const PLAN_PRO = 'pro';
 
+    /** Hari 5 SaaS: batas paket. Pro = produk tanpa batas. */
+    public const BATAS_PRODUK_TRIAL = 50;
+    public const BATAS_PENGGUNA_TRIAL = 1;
+    public const BATAS_PENGGUNA_PRO = 3;
+    public const HARGA_PRO_PER_BULAN = 49000;
+
+    /** Batas produk paket ini; null = tanpa batas (Pro). */
+    public function batasProduk(): ?int
+    {
+        return $this->plan === self::PLAN_PRO ? null : self::BATAS_PRODUK_TRIAL;
+    }
+
+    public function batasPengguna(): int
+    {
+        return $this->plan === self::PLAN_PRO ? self::BATAS_PENGGUNA_PRO : self::BATAS_PENGGUNA_TRIAL;
+    }
+
+    public function jumlahProduk(): int
+    {
+        return $this->products()->count();
+    }
+
+    public function jumlahPengguna(): int
+    {
+        return $this->users()->count();
+    }
+
+    public function bolehTambahProduk(): bool
+    {
+        $batas = $this->batasProduk();
+
+        return $batas === null || $this->jumlahProduk() < $batas;
+    }
+
+    public function bolehTambahPengguna(): bool
+    {
+        return $this->jumlahPengguna() < $this->batasPengguna();
+    }
+
+    /** Sisa slot produk; null bila tanpa batas. */
+    public function sisaProduk(): ?int
+    {
+        $batas = $this->batasProduk();
+
+        return $batas === null ? null : max(0, $batas - $this->jumlahProduk());
+    }
+
+    /**
+     * Ringkasan paket untuk banner upgrade.
+     * dekat = sudah memakai >= 80% batas (40 dari 50 di trial).
+     */
+    public function infoPaket(): array
+    {
+        $batas = $this->batasProduk();
+        $jumlah = $this->jumlahProduk();
+
+        return [
+            'plan' => $this->plan,
+            'batas' => $batas,
+            'jumlah' => $jumlah,
+            'sisa' => $this->sisaProduk(),
+            'penuh' => ! $this->bolehTambahProduk(),
+            'dekat' => $batas !== null && $jumlah >= (int) ceil($batas * 0.8),
+            'harga_pro' => self::HARGA_PRO_PER_BULAN,
+        ];
+    }
+
     /**
      * Hari 3 SaaS: 5 produk contoh untuk toko baru yang daftar.
      * Harga sama dengan katalog demo; stok awal wajar untuk warung kecil.

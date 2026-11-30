@@ -1,0 +1,64 @@
+@extends('layouts.app')
+
+@section('content')
+<h1>Penjualan warungmu, akhirnya tercatat rapi.</h1>
+<p class="meta">JualanInsight mencatat penjualan, menjaga stok, dan memberi tahu produk apa yang laris, lambat, dan harus direstok — tanpa buku tulis, tanpa Excel.</p>
+<p>
+    <a class="btn" href="{{ route('register') }}">Coba 14 Hari Gratis →</a>
+    <form method="POST" action="{{ route('demo.login') }}" style="display:inline">@csrf
+        <button type="submit" class="btn ghost">Lihat Demo</button>
+    </form>
+</p>
+<p class="meta">Tanpa kartu kredit. Setelah 14 hari, lanjut Pro Rp49.000/bulan atau berhenti — data tokomu tetap milikmu.</p>
+
+<h2>Kenapa warung butuh ini?</h2>
+<div class="grid">
+    <div class="kartu">
+        <h3>📓 Catatan kertas hilang</h3>
+        <p>Nota tercecer, tulisan tidak terbaca, omzet akhir bulan cuma kira-kira. Semua penjualan tersimpan rapi dan bisa diekspor ke CSV kapan saja.</p>
+    </div>
+    <div class="kartu">
+        <h3>🤷 Tidak tahu produk laris</h3>
+        <p>Stok dibeli berdasarkan feeling. JualanInsight menunjukkan produk terlaris, produk lambat, dan produk yang sudah 7 hari tidak terjual.</p>
+    </div>
+    <div class="kartu">
+        <h3>📦 Stok habis mendadak</h3>
+        <p>Pelanggan kecewa karena barang yang dicari kosong. Sistem mengingatkan produk yang harus direstok sebelum kehabisan.</p>
+    </div>
+</div>
+
+<h2>3 fitur utama</h2>
+<div class="grid">
+    <div class="kartu">
+        <h3>1. Dashboard penjualan</h3>
+        <p>Omzet hari ini, tren 30 hari, penjualan per kategori dan per channel (toko &amp; online) — semua dalam satu layar.</p>
+    </div>
+    <div class="kartu">
+        <h3>2. Insight otomatis</h3>
+        <p>Setiap hari sistem membaca datamu dan memberi saran konkret: apa yang harus direstok, produk apa yang sedang naik, dan kapan penjualanmu tidak wajar.</p>
+    </div>
+    <div class="kartu">
+        <h3>3. Impor dari CSV</h3>
+        <p>Pindah dari catatan Excel dalam hitungan menit: unduh template, isi daftar produkmu, unggah — selesai. Tidak perlu ketik satu per satu.</p>
+    </div>
+</div>
+
+<h2>Harga</h2>
+<div class="grid">
+    <div class="kartu">
+        <h3>Trial — Gratis 14 hari</h3>
+        <p class="harga">Rp0</p>
+        <p>1 toko · maks 50 produk · 1 pengguna · semua fitur.</p>
+    </div>
+    <div class="kartu">
+        <h3>Pro — Rp49.000/bulan</h3>
+        <p class="harga">Rp49.000<span class="meta">/bulan</span></p>
+        <p>1 toko · produk tanpa batas · 3 pengguna · semua fitur.</p>
+    </div>
+</div>
+
+<p>
+    <a class="btn" href="{{ route('register') }}">Coba 14 Hari Gratis →</a>
+</p>
+<p class="meta">Punya toko kelontong, warung sembako, atau toko ATK? JualanInsight dibuat untukmu.</p>
+@endsection

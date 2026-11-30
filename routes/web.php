@@ -3,10 +3,14 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
+
+// Hari 6-7 SaaS: landing publik di root; pengguna login dialihkan ke dashboard.
+Route::get('/', [LandingController::class, 'show'])->name('landing');
 
 // Auth.
 Route::middleware('guest')->group(function () {
@@ -14,6 +18,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/demo-login', [AuthController::class, 'demoLogin'])->middleware('throttle:5,1')->name('demo.login');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
@@ -26,11 +31,16 @@ Route::middleware('auth')->group(function () {
 
 // Semua fitur di bawah ini butuh login + email terverifikasi (toko tunggal).
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('home');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('home');
     Route::get('/insight', [DashboardController::class, 'insights'])->name('insights');
     Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding');
 
     Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
+    // Hari 6-7 SaaS: rute impor harus di atas /produk/{product} agar
+    // "impor" tidak ditangkap sebagai ID produk.
+    Route::get('/produk/impor', [ProductController::class, 'showImport'])->name('products.importForm');
+    Route::post('/produk/impor', [ProductController::class, 'import'])->name('products.import');
+    Route::get('/produk/template.csv', [ProductController::class, 'template'])->name('products.template');
     Route::get('/produk/tambah', [ProductController::class, 'create'])->name('products.create');
     Route::post('/produk', [ProductController::class, 'store'])->name('products.store');
     Route::get('/produk/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');

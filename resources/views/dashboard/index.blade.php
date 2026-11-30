@@ -11,6 +11,8 @@
     </div>
 @endif
 
+@include('partials.banner-paket')
+
 <div class="tabs">
     @foreach([7, 30, 90] as $p)
         <a href="{{ route('home', ['periode' => $p, 'kategori' => $kategori]) }}" class="{{ $days === $p ? 'aktif' : '' }}">{{ $p }} hari terakhir</a>

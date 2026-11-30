@@ -82,7 +82,7 @@ class OnboardingTest extends TestCase
     {
         $user = $this->daftarTokoBaru();
 
-        $this->actingAs($user)->get('/')
+        $this->actingAs($user)->get('/dashboard')
             ->assertOk()
             ->assertSee('Lanjutkan onboarding');
 
@@ -94,7 +94,7 @@ class OnboardingTest extends TestCase
             'sold_at' => now()->toDateTimeString(),
         ])->assertRedirect();
 
-        $this->actingAs($user)->get('/')
+        $this->actingAs($user)->get('/dashboard')
             ->assertOk()
             ->assertDontSee('Lanjutkan onboarding');
     }

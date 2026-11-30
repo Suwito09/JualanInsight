@@ -168,7 +168,7 @@ class AuditPerTokoTest extends TestCase
 
         // Buang pesan sukses (flash) dari POST terakhir supaya tidak
         // terbaca sebagai isi halaman audit di bawah ini.
-        $this->actingAs($this->admin())->get('/');
+        $this->actingAs($this->admin())->get('/dashboard');
 
         $this->actingAs($this->admin())->get('/admin/audit?toko=' . $ownerA->store_id)
             ->assertOk()

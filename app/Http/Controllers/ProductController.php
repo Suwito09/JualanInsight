@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Product;
+use App\Services\ProductImportService;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -54,11 +55,18 @@ class ProductController extends Controller
         }
         $kategoris = Product::forStore($this->storeId($request))->select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
+        // Hari 5 SaaS: banner upgrade bila paket trial hampir/ sudah penuh.
+        $paket = null;
+        if (! $request->user()->isAdmin() && $request->user()->store) {
+            $paket = $request->user()->store->infoPaket();
+        }
+
         return view('products.index', [
             'produks' => $q->get(),
             'kategoris' => $kategoris,
             'kategori' => $kategori,
             'status' => $status,
+            'paket' => $paket,
         ]);
     }
 
@@ -85,6 +93,45 @@ class ProductController extends Controller
         ]);
     }
 
+    /** Hari 6-7 SaaS: form impor CSV. */
+    public function showImport()
+    {
+        return view('products.import');
+    }
+
+    /** Hari 6-7 SaaS: unduh template CSV. */
+    public function template()
+    {
+        return response(ProductImportService::template(), 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="template-produk.csv"',
+        ]);
+    }
+
+    /** Hari 6-7 SaaS: proses file CSV yang diunggah. */
+    public function import(Request $request, ProductImportService $service)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:2048',
+        ]);
+
+        $store = $request->user()->store;
+        if (! $store) {
+            abort(403, 'Akun ini belum punya toko. Daftar dulu sebagai pemilik toko.');
+        }
+
+        try {
+            $hasil = $service->impor($store, $request->file('file')->getRealPath());
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['file' => $e->getMessage()]);
+        }
+
+        AuditLog::record($request->user(), 'impor_produk', "Impor CSV: {$hasil['berhasil']} produk berhasil, " . count($hasil['dilewati']) . ' baris dilewati.', $store->id);
+
+        return back()->with('sukses', "Impor selesai: {$hasil['berhasil']} produk ditambahkan dari {$hasil['total']} baris.")
+            ->with('hasil_impor', $hasil);
+    }
+
     public function create()
     {
         return view('products.create');
@@ -108,6 +155,15 @@ class ProductController extends Controller
         if (! $storeId) {
             abort(403, 'Akun ini belum punya toko. Daftar dulu sebagai pemilik toko.');
         }
+
+        // Hari 5 SaaS: toko trial dibatasi 50 produk.
+        $store = \App\Models\Store::find($storeId);
+        if ($store && ! $store->bolehTambahProduk()) {
+            return back()->withErrors([
+                'batas' => "Paket Trial dibatasi 50 produk dan tokomu sudah memakai semuanya. Upgrade ke Pro Rp49.000/bulan untuk produk tanpa batas — pembayaran online hadir di Hari 8 rencana SaaS.",
+            ])->withInput();
+        }
+
         $data['store_id'] = $storeId;
 
         $product = Product::create($data);
