@@ -72,6 +72,30 @@ produk oleh admin diam-diam memakai toko pertama). Percobaan membuka
 produk atau menjual produk toko lain ditolak 403 dan dicatat di audit
 log toko korban.
 
+## Pembayaran Midtrans — Hari 8–9 (30 Nov 2026)
+
+Tabel `subscriptions` (toko, order_id, plan, status menunggu/lunas/
+kedaluwarsa/batal, gross_amount, payment_type, paid_until). Bayar Pro
+Rp49.000/bulan lewat Midtrans Snap (QRIS + transfer bank) di halaman
+`/langganan` ("Langganan Saya": status paket, tanggal habis, tombol
+bayar/perpanjang, riwayat bayar). Webhook `POST /webhook/midtrans`
+(tanpa login/CSRF, diverifikasi `signature_key` SHA512): settlement →
+status lunas, `paid_until` +30 hari, toko trial → Pro aktif; pending
+tetap menunggu; deny/cancel → batal; expire → kedaluwarsa; capture
+kartu kredit hanya lunas bila `fraud_status` accept. Notifikasi
+settlement kedua tidak memperpanjang lagi (idempotent). Banner upgrade
+sekarang mengarah ke halaman Langganan. **Teruji live di sandbox
+30 Nov 2026**: kunci sandbox bos terpasang di `.env` (tidak di-push),
+Snap token asli berhasil dibuat, bayar QRIS Rp49.000 via simulator
+sampai settlement 13:51 WIB (order JI-LIVE-2-20261130064847), webhook
+dengan data + signature asli Midtrans mengembalikan 200 dan toko uji
+jadi Pro aktif sampai 30 Des 2026. Catatan jujur: lompatan terakhir
+(notifikasi Midtrans → server) tidak bisa diuji dari VM ini karena
+tidak ada alamat publik (terowongan Cloudflare/SSH diblokir jaringan);
+bagian itu baru terbukti saat deploy Hari 12. Tanpa kunci, halaman
+bayar menolak dengan pesan yang jelas. Jangan pakai kunci production
+sebelum ada warung beneran mau bayar.
+
 ## Landing + Impor CSV — Hari 6–7 (30 Nov 2026)
 
 Root `/` sekarang landing publik: masalah warung, 3 fitur utama
@@ -184,7 +208,7 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-55 test, 279 assertions — `tests/Feature/DashboardTest.php`,
+65 test, 315 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
 `tests/Feature/ProductTest.php`,
 `tests/Feature/StoreIsolationTest.php`,
@@ -195,7 +219,9 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 verifikasi email → onboarding → produk → penjualan → insight → keluar →
 masuk lagi),
 `tests/Feature/LandingTest.php`,
-`tests/Feature/ImporCsvTest.php`. Terakhir lulus semua pada
+`tests/Feature/ImporCsvTest.php`,
+`tests/Feature/LanggananTest.php` (Snap dipalsukan, webhook diuji dengan
+signature asli). Terakhir lulus semua pada
 30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,

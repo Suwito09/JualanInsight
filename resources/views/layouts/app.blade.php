@@ -16,6 +16,9 @@
                 <a href="{{ route('insights') }}">Insight Otomatis</a>
                 <a href="{{ route('products.index') }}">Produk</a>
                 <a href="{{ route('sales.index') }}">Transaksi</a>
+                @if(! auth()->user()->isAdmin())
+                    <a href="{{ route('langganan.index') }}">Langganan</a>
+                @endif
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}">Admin</a>
                 @endif

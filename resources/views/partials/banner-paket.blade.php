@@ -6,6 +6,6 @@
         @else
             <strong>Paket Trial hampir penuh</strong> — {{ $paket['jumlah'] }} dari {{ $paket['batas'] }} produk terpakai, sisa {{ $paket['sisa'] }} slot.
         @endif
-        Upgrade ke Pro Rp{{ number_format($paket['harga_pro'], 0, ',', '.') }}/bulan untuk produk tanpa batas. Pembayaran online hadir di Hari 8 rencana SaaS.
+        <a href="{{ route('langganan.index') }}">Upgrade ke Pro Rp{{ number_format($paket['harga_pro'], 0, ',', '.') }}/bulan</a> untuk produk tanpa batas.
     </div>
 @endif

@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        // Hari 8-9 SaaS: webhook Midtrans tanpa CSRF (diverifikasi signature_key).
+        $middleware->validateCsrfTokens(except: ['/webhook/midtrans']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

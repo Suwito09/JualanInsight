@@ -7,10 +7,14 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // Hari 6-7 SaaS: landing publik di root; pengguna login dialihkan ke dashboard.
 Route::get('/', [LandingController::class, 'show'])->name('landing');
+
+// Hari 8-9 SaaS: webhook Midtrans (tanpa login, tanpa CSRF — signature diverifikasi).
+Route::post('/webhook/midtrans', [SubscriptionController::class, 'webhook'])->name('midtrans.webhook');
 
 // Auth.
 Route::middleware('guest')->group(function () {
@@ -34,6 +38,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('home');
     Route::get('/insight', [DashboardController::class, 'insights'])->name('insights');
     Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding');
+
+    // Hari 8-9 SaaS: langganan & pembayaran.
+    Route::get('/langganan', [SubscriptionController::class, 'index'])->name('langganan.index');
+    Route::post('/langganan/bayar', [SubscriptionController::class, 'bayar'])->name('langganan.bayar');
 
     Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
     // Hari 6-7 SaaS: rute impor harus di atas /produk/{product} agar
