@@ -72,6 +72,25 @@ produk oleh admin diam-diam memakai toko pertama). Percobaan membuka
 produk atau menjual produk toko lain ditolak 403 dan dicatat di audit
 log toko korban.
 
+## Pengingat & Pembekuan — Hari 10 (30 Nov 2026)
+
+Perintah `app:periksa-langganan` (terjadwal tiap hari 08:00, lihat
+`routes/console.php`) memeriksa masa aktif tiap toko
+(`Store::masaBerakhir()` — trial pakai `trial_ends_at`, Pro pakai
+`paid_until` langganan lunas terakhir): H-3 dan H-1 kirim email
+pengingat, hari habis kirim email "sudah habis", telat 1-2 hari status
+jadi `telat` (masih bisa transaksi), telat >= 3 hari status jadi
+`dibekukan` + email. Pengingat yang sama tidak terkirim dua kali di
+hari yang sama (dicatat di audit log). Toko dibekukan masih bisa login
+dan melihat semua data, tapi tidak bisa tambah transaksi
+(`SaleController` menolak dengan pesan yang jelas). Banner dashboard
+menampilkan H-3, H-1, habis, telat, dan dibekukan, semua mengarah ke
+halaman Langganan. Catatan jujur: email saat ini memakai mail driver
+`log` (masuk ke `storage/logs/laravel.log`) — SMTP asli baru dipasang
+saat deploy; dan penjadwalan butuh cron `* * * * * php artisan
+schedule:run` di server. Data toko dibekukan tidak dihapus otomatis
+(kebijakan: disimpan 30 hari).
+
 ## Pembayaran Midtrans — Hari 8–9 (30 Nov 2026)
 
 Tabel `subscriptions` (toko, order_id, plan, status menunggu/lunas/
@@ -208,7 +227,7 @@ produk terlaris Beras Premium 5 kg (19 pcs), 8 insight muncul pada periode
 
 ## Test
 
-65 test, 315 assertions — `tests/Feature/DashboardTest.php`,
+77 test, 355 assertions — `tests/Feature/DashboardTest.php`,
 `tests/Feature/InsightTest.php`, `tests/Feature/SaleTest.php`,
 `tests/Feature/ProductTest.php`,
 `tests/Feature/StoreIsolationTest.php`,
@@ -221,7 +240,8 @@ masuk lagi),
 `tests/Feature/LandingTest.php`,
 `tests/Feature/ImporCsvTest.php`,
 `tests/Feature/LanggananTest.php` (Snap dipalsukan, webhook diuji dengan
-signature asli). Terakhir lulus semua pada
+signature asli),
+`tests/Feature/PengingatPembekuanTest.php`. Terakhir lulus semua pada
 30 Nov 2026 dengan PHP 8.4.28 (`php8.4 artisan test`).
 Mencakup: angka ringkasan dihitung benar dari seed, kelima jenis insight
 terdeteksi, tambah transaksi mengurangi stok, transaksi melebihi stok ditolak,

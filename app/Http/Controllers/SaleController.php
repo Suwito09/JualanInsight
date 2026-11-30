@@ -78,6 +78,14 @@ class SaleController extends Controller
             abort(403, 'Admin platform tidak bisa mencatat transaksi toko.');
         }
 
+        // Hari 10 SaaS: toko dibekukan tidak bisa tambah transaksi (bisa login & lihat data).
+        $store = $request->user()->store;
+        if ($store && $store->isDibekukan()) {
+            return back()->withErrors([
+                'toko' => 'Akun tokomu dibekukan karena masa aktif sudah habis lebih dari 3 hari. Bayar Pro Rp49.000/bulan di halaman Langganan untuk mengaktifkan lagi — datamu tetap tersimpan.',
+            ])->withInput();
+        }
+
         // Hari 1-2 SaaS: tidak boleh menjual produk toko lain.
         if ($product->store_id !== $request->user()->store_id) {
             AuditLog::record($request->user(), 'akses_ditolak', "Mencoba menjual produk {$product->nama} milik toko lain.", $product->store_id);

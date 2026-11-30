@@ -132,6 +132,8 @@ class Store extends Model
         return $this->hasManyThrough(Sale::class, Product::class, 'store_id', 'product_id');
     }
 
+    public function subscriptions(): HasMany { return $this->hasMany(Subscription::class); }
+
     public function isTrial(): bool { return $this->status === self::STATUS_TRIAL; }
 
     public function isAktif(): bool { return in_array($this->status, [self::STATUS_TRIAL, self::STATUS_AKTIF], true); }
@@ -146,5 +148,65 @@ class Store extends Model
         }
 
         return max(0, (int) Carbon::today()->diffInDays($this->trial_ends_at, false));
+    }
+
+    /**
+     * Hari 10 SaaS: kapan masa aktif toko ini berakhir.
+     * Trial → trial_ends_at; Pro → paid_until langganan lunas terakhir.
+     */
+    public function masaBerakhir(): ?Carbon
+    {
+        if ($this->plan === self::PLAN_PRO) {
+            $paidUntil = $this->subscriptions()
+                ->where('status', Subscription::STATUS_LUNAS)
+                ->orderByDesc('paid_until')
+                ->value('paid_until');
+
+            return $paidUntil ? Carbon::parse($paidUntil) : null;
+        }
+
+        return $this->trial_ends_at;
+    }
+
+    /**
+     * Sisa hari masa aktif; positif = masih sisa, 0 = habis hari ini,
+     * negatif = sudah telat sekian hari. Null bila tidak ada tanggal akhir.
+     */
+    public function sisaHari(): ?int
+    {
+        $akhir = $this->masaBerakhir();
+        if (! $akhir) {
+            return null;
+        }
+
+        return (int) Carbon::today()->diffInDays($akhir, false);
+    }
+
+    /** Berapa hari sudah lewat dari masa berakhir (0 bila belum habis). */
+    public function hariTelat(): int
+    {
+        $sisa = $this->sisaHari();
+
+        return $sisa === null ? 0 : max(0, -$sisa);
+    }
+
+    /** Level pengingat untuk banner dashboard: h3, h1, habis, telat, dibekukan, atau null. */
+    public function infoLangganan(): array
+    {
+        $sisa = $this->sisaHari();
+        $level = null;
+        if ($this->isDibekukan()) {
+            $level = 'dibekukan';
+        } elseif ($sisa !== null) {
+            $level = match (true) {
+                $sisa === 3 => 'h3',
+                $sisa === 1 => 'h1',
+                $sisa === 0 => 'habis',
+                $sisa < 0 && $sisa >= -2 => 'telat',
+                default => null,
+            };
+        }
+
+        return ['sisa_hari' => $sisa, 'hari_telat' => $this->hariTelat(), 'level' => $level];
     }
 }

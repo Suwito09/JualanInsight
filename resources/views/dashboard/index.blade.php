@@ -13,6 +13,24 @@
 
 @include('partials.banner-paket')
 
+{{-- Hari 10 SaaS: pengingat masa aktif. --}}
+@if(! empty($langganan['level']))
+    <div class="kartu">
+        @if($langganan['level'] === 'h3')
+            <strong>Trial berakhir 3 hari lagi.</strong> Upgrade ke Pro supaya tidak terputus.
+        @elseif($langganan['level'] === 'h1')
+            <strong>Trial berakhir besok.</strong> Upgrade ke Pro hari ini supaya tidak terputus.
+        @elseif($langganan['level'] === 'habis')
+            <strong>Masa trial sudah habis hari ini.</strong> Toko masih bisa dipakai 3 hari ke depan — upgrade ke Pro sebelum dibekukan.
+        @elseif($langganan['level'] === 'telat')
+            <strong>Masa aktif sudah habis {{ $langganan['hari_telat'] }} hari.</strong> Akun dibekukan dalam {{ 3 - $langganan['hari_telat'] }} hari — upgrade ke Pro sekarang.
+        @elseif($langganan['level'] === 'dibekukan')
+            <strong>Akun dibekukan.</strong> Kamu masih bisa melihat data, tapi tidak bisa tambah transaksi. Bayar Pro untuk mengaktifkan lagi.
+        @endif
+        <a href="{{ route('langganan.index') }}">Buka halaman Langganan →</a>
+    </div>
+@endif
+
 <div class="tabs">
     @foreach([7, 30, 90] as $p)
         <a href="{{ route('home', ['periode' => $p, 'kategori' => $kategori]) }}" class="{{ $days === $p ? 'aktif' : '' }}">{{ $p }} hari terakhir</a>
