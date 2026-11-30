@@ -13,47 +13,6 @@
 <body>
 <div id="progress" aria-hidden="true"></div>
 <div id="memuat" aria-hidden="true"></div>
-<script>
-// Status loading ringan: bilah tipis di atas saat formulir dikirim atau
-// tautan internal diklik. Halaman server-rendered tidak punya skeleton,
-// jadi bilah ini yang menandai "sedang memuat".
-document.addEventListener('submit', function () { document.getElementById('memuat').classList.add('aktif'); });
-document.addEventListener('click', function (e) {
-    var a = e.target.closest('a[href]');
-    if (a && a.hostname === location.hostname && !a.getAttribute('href').startsWith('#')) {
-        document.getElementById('memuat').classList.add('aktif');
-    }
-});
-// Reveal saat digulir: section muncul halus begitu masuk layar.
-// Elemen yang tidak sempat diamati tetap terlihat (tanpa class js,
-// CSS tidak menyembunyikan apa pun).
-(function () {
-    var els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window) || !els.length) {
-        els.forEach(function (el) { el.classList.add('terlihat'); });
-        return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-            if (en.isIntersecting) { en.target.classList.add('terlihat'); io.unobserve(en.target); }
-        });
-    }, { threshold: 0.1 });
-    els.forEach(function (el) { io.observe(el); });
-})();
-// Bilah progress gulir + bayangan header saat digulir.
-(function () {
-    var bar = document.getElementById('progress');
-    var header = document.querySelector('header');
-    function onScroll() {
-        var h = document.documentElement;
-        var max = h.scrollHeight - h.clientHeight;
-        bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
-        header.classList.toggle('scrolled', h.scrollTop > 8);
-    }
-    document.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-})();
-</script>
 <header>
     <div class="wrap">
         <a class="logo" href="{{ route('home') }}"><span class="dotmark">Rp</span><span>Jualan<em>Insight</em></span></a>
@@ -96,5 +55,51 @@ document.addEventListener('click', function (e) {
         <span>© 2026 JualanInsight</span>
     </div>
 </footer>
+<script>
+// Skrip ini HARUS di akhir body: ia mencari .reveal dan <header> di DOM,
+// jadi kalau ditaruh di atas, konten belum ada dan section tidak pernah
+// muncul (pernah bikin halaman kosong — lihat riwayat perbaikan ini).
+// Status loading ringan: bilah tipis di atas saat formulir dikirim atau
+// tautan internal diklik.
+document.addEventListener('submit', function () { document.getElementById('memuat').classList.add('aktif'); });
+document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (a && a.hostname === location.hostname && !a.getAttribute('href').startsWith('#')) {
+        document.getElementById('memuat').classList.add('aktif');
+    }
+});
+// Reveal saat digulir: section muncul halus begitu masuk layar.
+// Pengaman: setelah 4 detik, apa pun yang masih tersembunyi ditampilkan
+// paksa, supaya halaman tidak pernah kosong walau observer gagal.
+(function () {
+    var els = document.querySelectorAll('.reveal');
+    function tampilkanSemua() { els.forEach(function (el) { el.classList.add('terlihat'); }); }
+    if (!('IntersectionObserver' in window) || !els.length) {
+        tampilkanSemua();
+        return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('terlihat'); io.unobserve(en.target); }
+        });
+    }, { threshold: 0.1 });
+    els.forEach(function (el) { io.observe(el); });
+    setTimeout(tampilkanSemua, 4000);
+})();
+// Bilah progress gulir + bayangan header saat digulir.
+(function () {
+    var bar = document.getElementById('progress');
+    var header = document.querySelector('header');
+    if (!bar || !header) return;
+    function onScroll() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+        header.classList.toggle('scrolled', h.scrollTop > 8);
+    }
+    document.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+})();
+</script>
 </body>
 </html>
