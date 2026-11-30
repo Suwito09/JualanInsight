@@ -69,12 +69,12 @@ class StoreIsolationTest extends TestCase
         $this->post('/register', [
             'name' => 'Budi',
             'nama_toko' => 'Warung Budi',
-            'email' => 'budi@contoh.local',
+            'email' => 'budi@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect('/email/verify');
 
-        $user = User::where('email', 'budi@contoh.local')->firstOrFail();
+        $user = User::where('email', 'budi@gmail.com')->firstOrFail();
         $this->assertNotNull($user->store_id);
         $store = $user->store;
         $this->assertSame('Warung Budi', $store->nama);
@@ -87,12 +87,12 @@ class StoreIsolationTest extends TestCase
     {
         $this->post('/register', [
             'name' => 'Sari',
-            'email' => 'sari@contoh.local',
+            'email' => 'sari@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect('/email/verify');
 
-        $user = User::where('email', 'sari@contoh.local')->firstOrFail();
+        $user = User::where('email', 'sari@gmail.com')->firstOrFail();
         $this->assertSame('Toko Sari', $user->store->nama);
     }
 

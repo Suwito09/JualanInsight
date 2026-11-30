@@ -97,16 +97,19 @@ class AuthController extends Controller
         // Hari 1-2 SaaS: daftar langsung membuat 1 toko trial 14 hari.
         $data = $request->validate([
             'name' => 'required|string|max:100',
-            'email' => 'required|email|max:150|unique:users,email',
+            // Aturan bos (30 Nov 2026): pendaftaran hanya menerima Gmail.
+            'email' => ['required', 'email', 'max:150', 'unique:users,email', 'regex:/@gmail\.com$/i'],
             'password' => 'required|string|min:8|confirmed',
             'nama_toko' => 'nullable|string|max:120',
             'telepon' => 'nullable|string|max:20',
+        ], [
+            'email.regex' => 'Pendaftaran hanya menerima alamat Gmail (@gmail.com).',
         ]);
 
         [$user, $store] = DB::transaction(function () use ($data) {
             $user = User::create([
                 'name' => $data['name'],
-                'email' => $data['email'],
+                'email' => strtolower($data['email']),
                 'password' => Hash::make($data['password']),
                 'role' => 'owner',
             ]);

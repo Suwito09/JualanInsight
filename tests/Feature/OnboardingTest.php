@@ -17,13 +17,13 @@ class OnboardingTest extends TestCase
     {
         $this->post('/register', [
             'name' => 'Warung Baru',
-            'email' => 'baru@demo.local',
+            'email' => 'baru@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
             'nama_toko' => 'Warung Baru Jaya',
         ])->assertRedirect(route('verification.notice'));
 
-        $user = User::where('email', 'baru@demo.local')->firstOrFail();
+        $user = User::where('email', 'baru@gmail.com')->firstOrFail();
         $user->markEmailAsVerified();
 
         return $user;

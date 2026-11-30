@@ -24,13 +24,13 @@ class AlurTest extends TestCase
         $this->get('/register')->assertOk();
         $this->post('/register', [
             'name' => 'Warung Alur',
-            'email' => 'alur@demo.local',
+            'email' => 'alur@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
             'nama_toko' => 'Warung Alur Jaya',
         ])->assertRedirect(route('verification.notice'));
 
-        $user = User::where('email', 'alur@demo.local')->firstOrFail();
+        $user = User::where('email', 'alur@gmail.com')->firstOrFail();
         $store = Store::where('owner_id', $user->id)->firstOrFail();
         $this->assertSame('Warung Alur Jaya', $store->nama);
         $this->assertSame(Store::STATUS_TRIAL, $store->status);
@@ -103,7 +103,7 @@ class AlurTest extends TestCase
         $this->get('/dashboard')->assertRedirect(route('login'));
         // Login kembali ke halaman yang tadi dituju (intended = /dashboard).
         $this->post('/login', [
-            'email' => 'alur@demo.local',
+            'email' => 'alur@gmail.com',
             'password' => 'demo1234',
         ])->assertRedirect('/dashboard');
         $this->get('/dashboard')->assertOk();
@@ -113,7 +113,7 @@ class AlurTest extends TestCase
     {
         $this->post('/register', [
             'name' => 'Satu',
-            'email' => 'ganda@demo.local',
+            'email' => 'ganda@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
         ])->assertRedirect(route('verification.notice'));
@@ -124,12 +124,12 @@ class AlurTest extends TestCase
 
         $this->post('/register', [
             'name' => 'Dua',
-            'email' => 'ganda@demo.local',
+            'email' => 'ganda@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
         ])->assertSessionHasErrors('email');
 
-        $this->assertSame(1, User::where('email', 'ganda@demo.local')->count());
+        $this->assertSame(1, User::where('email', 'ganda@gmail.com')->count());
         $this->assertSame(1, Store::count());
     }
 
@@ -137,14 +137,14 @@ class AlurTest extends TestCase
     {
         $this->post('/register', [
             'name' => 'Warung Login',
-            'email' => 'login@demo.local',
+            'email' => 'login@gmail.com',
             'password' => 'demo1234',
             'password_confirmation' => 'demo1234',
         ]);
         $this->post('/logout');
 
         $this->post('/login', [
-            'email' => 'login@demo.local',
+            'email' => 'login@gmail.com',
             'password' => 'salah123',
         ])->assertSessionHasErrors('email');
         $this->assertGuest();
