@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    protected $fillable = ['store_id', 'nama', 'kategori', 'harga', 'stok', 'aktif'];
+    protected $fillable = ['store_id', 'nama', 'barcode', 'kategori', 'harga', 'stok', 'aktif'];
 
     protected $casts = ['aktif' => 'boolean'];
 

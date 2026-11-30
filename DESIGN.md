@@ -73,6 +73,27 @@ Skill anti-slop tidak dipakai, atas perintah bos.
 - Pita harga berjalan 32 detik, section muncul halus saat digulir.
 - Semua gerakan mati bila pengguna memilih reduced-motion.
 
+## Mode Kasir (30 Nov 2026)
+
+Alur: ketuk produk atau scan barcode → keranjang → pilih cara bayar
+(Tunai / QRIS / Transfer) → Bayar → struk LUNAS keluar (cetak atau
+bagikan ke WhatsApp). Satu checkout = satu kode struk (STR-TANGGAL-ID),
+beberapa baris Sale dengan kode yang sama. Penjualan kasir langsung
+masuk dashboard dan insight — tabel Sale yang sama, tidak ada jalur
+data kedua.
+
+- Web dulu, bukan aplikasi terpisah. Scanner USB mengetik kode + Enter
+  ke kolom cari; kamera HP dan printer Bluetooth belum (nanti).
+- Barcode produk opsional, unik per toko, diisi di form tambah/edit
+  produk. Produk tanpa barcode tetap bisa diketuk.
+- Tunai dulu: uang diterima + kembalian dihitung di kasir. QRIS yang
+  didukung v1 adalah QRIS statis toko (dicatat sebagai metode bayar),
+  bukan QRIS dinamis per transaksi.
+- Harga selalu dihitung ulang dari database saat bayar; angka di
+  halaman hanya tampilan. Stok dikunci per baris di transaksi database.
+- Kasir hanya untuk owner; admin tidak bisa (403), toko dibekukan
+  tidak bisa bayar. Pencatatan manual tetap ada untuk koreksi/hutang.
+
 ## Yang TIDAK dipakai
 
 - Statistik dan testimoni palsu; angka hanya dari data nyata atau fakta paket.

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KasirController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
@@ -66,6 +67,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/transaksi/tambah', [SaleController::class, 'create'])->name('sales.create');
     Route::post('/transaksi', [SaleController::class, 'store'])->name('sales.store');
     Route::get('/transaksi/export.csv', [SaleController::class, 'exportCsv'])->name('sales.exportCsv');
+
+    // Mode Kasir: scan/ketuk produk, bayar, struk keluar, penjualan
+    // otomatis masuk dashboard & insight (satu checkout = satu struk).
+    Route::get('/kasir', [KasirController::class, 'index'])->name('kasir.index');
+    Route::post('/kasir/bayar', [KasirController::class, 'bayar'])->name('kasir.bayar');
+    Route::get('/kasir/struk/{kode}', [KasirController::class, 'struk'])->name('kasir.struk');
 
     // Admin.
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

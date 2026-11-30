@@ -21,6 +21,7 @@
             @auth
                 @if(! auth()->user()->isAdmin())
                 <a href="{{ route('home') }}">Dashboard</a>
+                <a href="{{ route('kasir.index') }}">Kasir</a>
                 @endif
                 <a href="{{ route('insights') }}">Insight Otomatis</a>
                 <a href="{{ route('products.index') }}">Produk</a>

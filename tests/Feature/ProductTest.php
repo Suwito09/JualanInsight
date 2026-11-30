@@ -179,4 +179,46 @@ class ProductTest extends TestCase
             ->assertSee('Hapus')
             ->assertSee('Gula Pasir 1 kg');
     }
+
+    public function test_barcode_bisa_disimpan_dan_unik_per_toko(): void
+    {
+        $this->actingAs($this->owner())->post('/produk', [
+            'nama' => 'Beras Premium 5 kg', 'barcode' => '8991234567890',
+            'kategori' => 'Sembako', 'harga' => 62500, 'stok' => 10,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('products', ['nama' => 'Beras Premium 5 kg', 'barcode' => '8991234567890']);
+
+        // Barcode yang sama di toko yang sama ditolak.
+        $this->actingAs($this->owner())->post('/produk', [
+            'nama' => 'Beras Medium 5 kg', 'barcode' => '8991234567890',
+            'kategori' => 'Sembako', 'harga' => 55000, 'stok' => 5,
+        ])->assertSessionHasErrors('barcode');
+    }
+
+    public function test_barcode_yang_sama_boleh_dipakai_toko_lain(): void
+    {
+        $this->actingAs($this->owner())->post('/produk', [
+            'nama' => 'Beras Premium 5 kg', 'barcode' => '8991234567890',
+            'kategori' => 'Sembako', 'harga' => 62500, 'stok' => 10,
+        ])->assertRedirect();
+
+        $pemilikLain = \App\Models\User::factory()->create(['role' => 'owner']);
+        $tokoLain = \App\Models\Store::create([
+            'nama' => 'Warung Lain', 'owner_id' => $pemilikLain->id,
+            'status' => \App\Models\Store::STATUS_TRIAL,
+            'plan' => \App\Models\Store::PLAN_TRIAL,
+            'trial_ends_at' => now()->addDays(14),
+        ]);
+        $pemilikLain->update(['store_id' => $tokoLain->id]);
+
+        $this->actingAs($pemilikLain)->post('/produk', [
+            'nama' => 'Beras Premium 5 kg', 'barcode' => '8991234567890',
+            'kategori' => 'Sembako', 'harga' => 62500, 'stok' => 10,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('products', [
+            'store_id' => $tokoLain->id, 'nama' => 'Beras Premium 5 kg', 'barcode' => '8991234567890',
+        ]);
+    }
 }

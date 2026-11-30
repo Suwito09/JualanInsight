@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Product;
 use App\Services\ProductImportService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -139,8 +140,12 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        // Barcode kosong dikirim sebagai string kosong oleh form; ubah ke
+        // null supaya tidak bentrok dengan aturan unik per toko.
+        $request->merge(['barcode' => $request->input('barcode') ?: null]);
         $data = $request->validate([
             'nama' => 'required|string|max:120',
+            'barcode' => ['nullable', 'string', 'max:50', Rule::unique('products')->where('store_id', $request->user()->store_id)],
             'kategori' => 'required|string|max:50',
             'harga' => 'required|integer|min:100',
             'stok' => 'required|integer|min:0',
@@ -182,8 +187,10 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $this->authorizeProductWrite($request, $product);
+        $request->merge(['barcode' => $request->input('barcode') ?: null]);
         $data = $request->validate([
             'nama' => 'required|string|max:120',
+            'barcode' => ['nullable', 'string', 'max:50', Rule::unique('products')->where('store_id', $product->store_id)->ignore($product->id)],
             'kategori' => 'required|string|max:50',
             'harga' => 'required|integer|min:100',
             'stok' => 'required|integer|min:0',

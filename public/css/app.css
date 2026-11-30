@@ -226,3 +226,31 @@ thead th, th { color: var(--muted); font-size: .85rem; text-transform: uppercase
 .lihat-password .ikon-tutup { display: none; }
 .lihat-password.aktif .ikon-tutup { display: block; }
 .lihat-password.aktif .ikon-buka { display: none; }
+
+/* ---------- mode kasir ---------- */
+.kasir-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+.kasir-produk { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.kasir-tombol { text-align: left; background: var(--surface); border: 2px solid var(--ink); border-radius: 8px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: inherit; }
+.kasir-tombol:hover { background: #f6ecd4; }
+.kasir-tombol.habis { opacity: .5; cursor: not-allowed; }
+.kasir-nama { font-weight: 700; }
+.kasir-harga { color: var(--hijau); font-weight: 700; }
+.kasir-stok { font-size: .8rem; color: var(--muted); }
+.kasir-keranjang { position: sticky; top: 16px; }
+.kasir-total { display: flex; justify-content: space-between; font-size: 1.25rem; padding: 12px 0; border-top: 2px solid var(--ink); margin-top: 12px; }
+.kasir-kurang { color: var(--oranye); }
+.struk-solo { width: min(400px, 100%); margin: 0 auto; }
+.struk-bayar { font-size: .9rem; margin: 6px 0 0; }
+@media (max-width: 860px) {
+  .kasir-grid { grid-template-columns: 1fr; }
+  .kasir-keranjang { position: static; }
+}
+
+/* Cetak struk: hanya struknya yang keluar, tanpa header/footer/tombol. */
+@media print {
+  header, footer, #progress, #memuat, .no-cetak { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0; }
+  .struk, .struk-item, .struk-total, .cap-lunas { opacity: 1 !important; transform: none !important; animation: none !important; box-shadow: none; }
+}
+
