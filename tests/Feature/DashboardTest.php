@@ -87,4 +87,39 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($this->owner())->get('/dashboard?periode=30');
         $response->assertOk()->assertSee('Beras Premium 5 kg');
     }
+
+    public function test_grafik_tren_menampilkan_batang_penjualan_hari_ini_dan_mulai_dari_kanan(): void
+    {
+        // Skenario bos: toko baru yang penjualannya hanya hari ini (2 transaksi
+        // Rp768.500). Batang hari ini harus ada setinggi penuh (170px, karena
+        // itu hari tertinggi) di ujung kanan, dan halaman harus menggeser
+        // grafik ke kanan saat dibuka supaya batang itu langsung terlihat di HP.
+        $pemilik = User::factory()->create(['role' => 'owner']);
+        $toko = \App\Models\Store::create([
+            'nama' => 'Warung Tes', 'owner_id' => $pemilik->id,
+            'status' => \App\Models\Store::STATUS_TRIAL,
+            'plan' => \App\Models\Store::PLAN_TRIAL,
+            'trial_ends_at' => now()->addDays(14),
+        ]);
+        $pemilik->update(['store_id' => $toko->id]);
+        $produk = \App\Models\Product::create([
+            'store_id' => $toko->id, 'nama' => 'Minyak Goreng 2 L',
+            'kategori' => 'Sembako', 'harga' => 384250, 'stok' => 20, 'aktif' => true,
+        ]);
+        \App\Models\Sale::create([
+            'product_id' => $produk->id, 'user_id' => $pemilik->id,
+            'sold_at' => now(), 'jumlah' => 2, 'harga_saat_jual' => 384250,
+            'channel' => 'toko',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get('/dashboard?periode=30');
+        $response->assertOk();
+        $html = $response->getContent();
+
+        // Batang terakhir (hari ini, indeks 29): x=583, tinggi penuh 170.
+        $this->assertStringContainsString('x="583"', $html);
+        $this->assertStringContainsString('height="170"', $html);
+        $this->assertStringContainsString('Geser grafik ke kiri', $html);
+        $this->assertStringContainsString('wadah.scrollLeft = wadah.scrollWidth', $html);
+    }
 }

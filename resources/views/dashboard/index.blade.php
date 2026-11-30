@@ -101,7 +101,7 @@
             <text x="0" y="12" font-size="11" fill="#6b7280">Tertinggi: Rp{{ number_format($maks, 0, ',', '.') }}</text>
         </svg>
     </div>
-    <p class="meta">Arahkan kursor ke batang untuk melihat omzet per hari. Grafik dibuat dari data transaksi (SVG murni, tanpa library luar).</p>
+    <p class="meta">Grafik menampilkan hari terbaru. Geser grafik ke kiri untuk melihat hari sebelumnya; arahkan kursor ke batang untuk melihat omzet per hari. Grafik dibuat dari data transaksi (SVG murni, tanpa library luar).</p>
 </div>
 
 <div class="grid">

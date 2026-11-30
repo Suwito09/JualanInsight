@@ -116,6 +116,12 @@ document.querySelectorAll('[data-lihat-password]').forEach(function (tombol) {
     document.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 })();
+// Grafik tren: tampilkan hari terbaru dulu. SVG tren lebih lebar dari
+// layar HP (30 hari = 600px), jadi wadahnya bisa digeser — tanpa ini,
+// yang terlihat hanya hari-hari lama yang kosong dan grafik dikira rusak.
+document.querySelectorAll('.chart').forEach(function (wadah) {
+    wadah.scrollLeft = wadah.scrollWidth;
+});
 </script>
 </body>
 </html>
