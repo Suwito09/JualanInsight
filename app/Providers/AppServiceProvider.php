@@ -22,7 +22,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Email atur ulang kata sandi berbahasa Indonesia.
-        ResetPassword::toMailUsing(function ($notifiable, $url) {
+        ResetPassword::toMailUsing(function ($notifiable, $token) {
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false));
+
             return (new MailMessage)
                 ->subject('Atur Ulang Kata Sandi — JualanInsight')
                 ->greeting('Halo!')

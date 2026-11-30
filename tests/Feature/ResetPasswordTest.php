@@ -136,5 +136,8 @@ class ResetPasswordTest extends TestCase
         $this->assertStringContainsString('Kalau tombol', $html);
         $this->assertStringContainsString('Dashboard penjualan untuk warung dan toko kelontong', $html);
         $this->assertStringNotContainsString("If you're having trouble", $html);
+        // Tombol dan tautan cadangan harus mengarah ke URL reset lengkap, bukan token mentah.
+        $this->assertStringContainsString('/reset-password/'.$token, $html);
+        $this->assertStringNotContainsString('href="'.$token.'"', $html);
     }
 }
