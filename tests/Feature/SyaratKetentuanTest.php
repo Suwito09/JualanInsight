@@ -25,16 +25,22 @@ class SyaratKetentuanTest extends TestCase
         ], $tambahan));
     }
 
-    public function test_halaman_syarat_ketentuan_bisa_dibuka_tanpa_login(): void
+    public function test_syarat_ketentuan_disajikan_sebagai_dokumen_pdf(): void
     {
-        $this->get('/syarat-ketentuan')
-            ->assertOk()
-            ->assertSee('Syarat & Ketentuan')
-            ->assertSee('Versi 1.0')
-            ->assertSee('1 Desember 2026')
-            ->assertSee('Rp49.000')
-            ->assertSee('14 hari')
-            ->assertSee('suwito.officialmail@gmail.com');
+        // Bos (1 Des 2026): tampilannya harus berupa dokumen PDF saja,
+        // seperti perusahaan profesional — bukan halaman HTML.
+        $this->assertFileExists(public_path('syarat-ketentuan.pdf'));
+
+        $response = $this->get('/syarat-ketentuan');
+        $response->assertOk();
+        $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('inline', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Syarat-dan-Ketentuan-JualanInsight-v1.0.pdf', $response->headers->get('Content-Disposition'));
+
+        // BinaryFileResponse mengalirkan berkas saat dikirim, jadi isinya
+        // diperiksa dari berkasnya langsung, bukan dari respons tes.
+        $isi = file_get_contents(public_path('syarat-ketentuan.pdf'));
+        $this->assertStringStartsWith('%PDF', $isi);
     }
 
     public function test_form_daftar_menampilkan_checkbox_persetujuan(): void

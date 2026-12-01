@@ -97,7 +97,13 @@ data kedua.
 ## Syarat & Ketentuan v1.0 (1 Des 2026)
 
 Dokumen legal seperti perusahaan profesional, ditulis Bahasa
-Indonesia, halaman publik `/syarat-ketentuan` (tautan di footer).
+Indonesia, **disajikan sebagai dokumen PDF** (`/syarat-ketentuan`
+mengembalikan `public/syarat-ketentuan.pdf` secara inline, bukan
+halaman HTML — perintah bos 1 Des 2026). PDF dibuat dengan
+`~/workspace/tools/buat_pdf_syarat.py` (fpdf2, A4, logo, header/footer
++ nomor halaman, kotak ringkasan kuning); jalankan ulang skrip itu
+setiap kali isi berubah, lalu upload ulang PDF-nya (file biner tidak
+bisa lewat push helper — pakai upload web GitHub seperti logo dulu).
 Isinya mengikuti perilaku aplikasi yang sebenarnya: trial 14 hari
 (maks 50 produk, 1 pengguna), Pro Rp49.000/bulan (tanpa batas produk,
 maks 3 pengguna), bayar lewat Midtrans, pengingat H-3/H-1, toko telat
