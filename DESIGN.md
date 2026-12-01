@@ -174,4 +174,20 @@ bisa ditindak dari dashboard admin, tanpa harus utak-atik database.
 - Tes: `AdminModerasiTest` (9 tes) — akses admin saja, blokir +
   pemblokiran jualan, blokir tanpa alasan ditolak, buka blokir, perintah
   periksa-langganan tidak mengubah toko diblokir, reset mengirim tautan,
-  hapus beserta datanya, toko milik admin tidak bisa dihapus.
+  hapus beserta akun pemiliknya (termasuk token reset dibersihkan,
+  jejak audit tetap tersimpan), toko milik admin tidak bisa dihapus.
+
+## Kirim ulang link verifikasi — 1 menit sekali (1 Des 2026)
+
+- Route `verification.send` dibatasi `throttle:1,1`: satu email
+  verifikasi per menit per pengguna (sebelumnya 3 per menit).
+- Kalau diklik lagi sebelum satu menit, pengguna kembali ke halaman
+  verifikasi dengan pesan ramah ("baru bisa dikirim ulang 1 menit
+  sekali"), bukan halaman error 429 polos — penanganan khusus
+  `ThrottleRequestsException` di `bootstrap/app.php`, hanya untuk
+  route ini; route lain yang kena throttle tetap memakai bawaan.
+- Halaman verifikasi menampilkan aturannya ("Tautan hanya bisa dikirim
+  ulang 1 menit sekali").
+- Tes: `VerifikasiEmailTest` (3 tes) — kirim pertama terkirim, kirim
+  kedua dalam satu menit ditolak + hanya 1 email, bisa lagi setelah
+  61 detik.

@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -20,4 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Kirim ulang link verifikasi dibatasi 1 menit sekali: kalau kena
+        // throttle, kembalikan ke halaman verifikasi dengan pesan ramah
+        // (bukan halaman error 429 polos). Route lain yang kena throttle
+        // tetap memakai penanganan bawaan.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if ($request->routeIs('verification.send')) {
+                return back()->withErrors(['verifikasi' => 'Tautan verifikasi baru bisa dikirim ulang 1 menit sekali. Tunggu sebentar, lalu coba lagi.']);
+            }
+
+            return null;
+        });
     })->create();

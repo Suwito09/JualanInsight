@@ -41,7 +41,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware('auth')->group(function () {
     Route::get('/email/verify', [AuthController::class, 'showVerifyNotice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verify'])->middleware('signed')->name('verification.verify');
-    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1')->name('verification.send');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:1,1')->name('verification.send');
 });
 
 // Semua fitur di bawah ini butuh login + email terverifikasi (toko tunggal).
