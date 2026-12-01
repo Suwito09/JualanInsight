@@ -18,6 +18,7 @@
     <div class="kartu"><div class="label">Toko aktif</div><div class="angka">{{ $bisnis['toko_per_status']['aktif'] }}</div></div>
     <div class="kartu"><div class="label">Toko telat</div><div class="angka">{{ $bisnis['toko_per_status']['telat'] }}</div></div>
     <div class="kartu"><div class="label">Toko dibekukan</div><div class="angka">{{ $bisnis['toko_per_status']['dibekukan'] }}</div></div>
+    <div class="kartu"><div class="label">Toko diblokir</div><div class="angka">{{ $bisnis['toko_per_status']['diblokir'] }}</div></div>
 </div>
 
 <h2>Toko yang mau churn</h2>
@@ -40,6 +41,7 @@
 @endif
 
 <h2>Semua toko</h2>
+<p><a class="btn kecil" href="{{ route('admin.toko') }}">Kelola toko (blokir / reset kata sandi / hapus)</a></p>
 <div class="tabel-gulir kartu">
 <table>
     <tr><th>Toko</th><th>Pemilik</th><th>Paket</th><th>Status</th><th>Masa berakhir</th></tr>

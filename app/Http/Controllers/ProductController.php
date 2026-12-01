@@ -26,6 +26,18 @@ class ProductController extends Controller
         }
     }
 
+    /**
+     * Moderasi admin (1 Des 2026): toko diblokir tidak bisa tambah, ubah,
+     * hapus, atau impor produk — supaya barang yang melanggar tidak bisa
+     * dipajang lagi. Penjualan sudah diblokir di SaleController/Kasir.
+     */
+    private function tolakBilaDiblokir(?\App\Models\Store $store): void
+    {
+        if ($store && $store->isDiblokir()) {
+            abort(403, 'Toko diblokir oleh admin: ' . ($store->alasan_blokir ?? 'pelanggaran ketentuan') . '. Produk tidak bisa diubah selama diblokir.');
+        }
+    }
+
     /** Tulis ke produk: hanya owner toko pemilik produk; admin ditolak. */
     private function authorizeProductWrite(Request $request, Product $product): void
     {
@@ -34,6 +46,7 @@ class ProductController extends Controller
             abort(403, 'Admin platform tidak bisa mengubah produk toko.');
         }
         $this->authorizeProduct($request, $product);
+        $this->tolakBilaDiblokir($product->store);
     }
 
     private function storeId(Request $request): ?int
@@ -120,6 +133,7 @@ class ProductController extends Controller
         if (! $store) {
             abort(403, 'Akun ini belum punya toko. Daftar dulu sebagai pemilik toko.');
         }
+        $this->tolakBilaDiblokir($store);
 
         try {
             $hasil = $service->impor($store, $request->file('file')->getRealPath());
@@ -163,6 +177,7 @@ class ProductController extends Controller
 
         // Hari 5 SaaS: toko trial dibatasi 50 produk.
         $store = \App\Models\Store::find($storeId);
+        $this->tolakBilaDiblokir($store);
         if ($store && ! $store->bolehTambahProduk()) {
             return back()->withErrors([
                 'batas' => "Paket Trial dibatasi 50 produk dan tokomu sudah memakai semuanya. Upgrade ke Pro Rp49.000/bulan untuk produk tanpa batas. Buka halaman Langganan untuk bayar.",

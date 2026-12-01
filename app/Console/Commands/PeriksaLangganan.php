@@ -29,7 +29,9 @@ class PeriksaLangganan extends Command
 
         foreach (Store::with('owner')->get() as $store) {
             $sisa = $store->sisaHari();
-            if ($sisa === null || $store->isDibekukan()) {
+            // Toko diblokir admin dilewati: status blokir tidak boleh
+            // tertimpa pembekuan telat bayar, dan tidak ada pengingat.
+            if ($sisa === null || $store->isDibekukan() || $store->isDiblokir()) {
                 continue;
             }
 

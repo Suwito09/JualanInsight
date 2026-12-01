@@ -4,7 +4,9 @@
 <h1>Kasir — {{ $toko->nama ?? 'Toko' }}</h1>
 <p class="meta">Ketuk produk atau scan barcode-nya, lalu tekan Bayar. Penjualan langsung masuk ke dashboard dan insight — tidak perlu dicatat manual lagi.</p>
 
-@if($dibekukan)
+@if(! empty($diblokir))
+    <div class="kartu"><strong>Akun diblokir oleh admin.</strong> Alasan: {{ $alasanBlokir ?? 'pelanggaran ketentuan' }}. Kasir tidak bisa dipakai selama diblokir. Datamu tetap tersimpan.</div>
+@elseif($dibekukan)
     <div class="kartu"><strong>Akun dibekukan.</strong> Kasir tidak bisa dipakai sampai Pro dibayar. Bayar Pro Rp49.000/bulan di <a href="{{ route('langganan.index') }}">halaman Langganan</a> untuk mengaktifkan lagi. Datamu tetap tersimpan.</div>
 @endif
 

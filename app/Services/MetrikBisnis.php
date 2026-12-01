@@ -37,6 +37,7 @@ class MetrikBisnis
     public static function tokoMauChurn(): Collection
     {
         return Store::where('status', '!=', Store::STATUS_DIBEKUKAN)
+            ->where('status', '!=', Store::STATUS_DIBLOKIR)
             ->get()
             ->filter(function (Store $store) {
                 $sisa = $store->sisaHari();
@@ -74,6 +75,7 @@ class MetrikBisnis
                 'aktif' => (int) ($perStatus[Store::STATUS_AKTIF] ?? 0),
                 'telat' => (int) ($perStatus[Store::STATUS_TELAT] ?? 0),
                 'dibekukan' => (int) ($perStatus[Store::STATUS_DIBEKUKAN] ?? 0),
+                'diblokir' => (int) ($perStatus[Store::STATUS_DIBLOKIR] ?? 0),
             ],
             'total_toko' => Store::count(),
             'toko_pro_aktif' => self::tokoProAktif()->count(),

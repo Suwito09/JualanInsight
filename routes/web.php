@@ -83,5 +83,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/audit', [AdminController::class, 'auditLogs'])->name('audit');
+
+        // Moderasi toko (1 Des 2026): blokir/buka blokir, reset kata sandi
+        // pemilik, dan hapus toko yang melanggar ketentuan.
+        Route::get('/toko', [AdminController::class, 'toko'])->name('toko');
+        Route::post('/toko/{store}/blokir', [AdminController::class, 'blokir'])->name('toko.blokir');
+        Route::post('/toko/{store}/buka-blokir', [AdminController::class, 'bukaBlokir'])->name('toko.bukaBlokir');
+        Route::post('/toko/{store}/reset-kata-sandi', [AdminController::class, 'resetKataSandi'])->name('toko.resetKataSandi');
+        Route::delete('/toko/{store}', [AdminController::class, 'hapusToko'])->name('toko.hapus');
     });
 });

@@ -133,3 +133,42 @@ Pengadilan Negeri Surabaya.
 - RHYTHM 3 (hero struk, pita berjalan, section berurutan, pita CTA).
 - MOTION 2 (cetak struk, gambar garis, pita, reveal; tanpa animasi
   berulang yang cepat atau berkedip).
+
+## Moderasi toko admin (1 Des 2026)
+
+Alasan: toko yang menjual produk ilegal atau melanggar ketentuan harus
+bisa ditindak dari dashboard admin, tanpa harus utak-atik database.
+
+- Halaman baru `/admin/toko` (menu nav "Toko" untuk admin, tombol
+  "Kelola toko" di dashboard admin): daftar semua toko (pemilik, paket,
+  status, jumlah produk/transaksi, masa berakhir) dengan tiga aksi.
+- **Blokir**: status baru `diblokir` (kolom `status`, string — bukan
+  enum), terpisah dari `dibekukan` (telat bayar). Alasan wajib diisi
+  (`alasan_blokir`), status sebelum diblokir disimpan di
+  `status_sebelum_blokir` supaya buka blokir mengembalikan status yang
+  benar. Pemilik dikirimi email (`TokoDiblokirMail`, lewat Brevo) dan
+  aksinya dicatat di audit log (`blokir_toko`).
+- Toko diblokir: pemilik tetap bisa login & lihat data, tapi tidak bisa
+  tambah transaksi (SaleController), checkout Kasir (KasirController +
+  flag JS yang sama), atau tambah/ubah/hapus/impor produk
+  (ProductController). Banner dashboard pemilik menampilkan alasan blokir
+  dan menyembunyikan tautan ke halaman Langganan.
+- `app:periksa-langganan` melewati toko diblokir: status blokir tidak
+  boleh tertimpa pembekuan telat bayar, dan tidak ada pengingat.
+- **Reset kata sandi pemilik**: kirim tautan atur ulang ke email pemilik
+  lewat broker reset yang sama dengan "Lupa kata sandi?" — admin tidak
+  pernah memegang kata sandi siapa pun. Kata sandi lama tetap berlaku
+  sampai pemilik memakai tautan itu; yang langsung berhenti adalah
+  penjualan, lewat Blokir. Audit `reset_kata_sandi_pemilik`.
+- **Hapus toko**: permanen, dengan konfirmasi. Produk & penjualan ikut
+  terhapus (cascade), langganan ikut terhapus, pemilik jadi tanpa toko
+  (`store_id` null). Audit `hapus_toko` dicatat tanpa `store_id` (baris
+  audit ikut kehilangan kaitan toko saat toko dihapus) — nama toko
+  ditulis di detail supaya jejaknya tetap bisa dibaca. Toko milik admin
+  tidak bisa dihapus dari sini.
+- Dashboard admin: kartu "Toko diblokir" di metrik status; toko diblokir
+  tidak dihitung sebagai "mau churn".
+- Tes: `AdminModerasiTest` (9 tes) — akses admin saja, blokir +
+  pemblokiran jualan, blokir tanpa alasan ditolak, buka blokir, perintah
+  periksa-langganan tidak mengubah toko diblokir, reset mengirim tautan,
+  hapus beserta datanya, toko milik admin tidak bisa dihapus.

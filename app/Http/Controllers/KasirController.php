@@ -26,7 +26,12 @@ class KasirController extends Controller
 
         return view('kasir.index', [
             'toko' => $store,
-            'dibekukan' => $store ? $store->isDibekukan() : false,
+            // Moderasi admin (1 Des 2026): toko diblokir ikut menonaktifkan
+            // Kasir — flag 'dibekukan' yang sama dipakai JS untuk mengunci
+            // tombol Bayar, jadi checkout tetap terkunci untuk keduanya.
+            'dibekukan' => $store ? ($store->isDibekukan() || $store->isDiblokir()) : false,
+            'diblokir' => $store ? $store->isDiblokir() : false,
+            'alasanBlokir' => $store?->alasan_blokir,
             'produks' => $produks,
             'produksJson' => $produks->map(fn ($p) => [
                 'id' => $p->id, 'nama' => $p->nama, 'harga' => $p->harga,
@@ -53,6 +58,14 @@ class KasirController extends Controller
         if ($store && $store->isDibekukan()) {
             return back()->withErrors([
                 'toko' => 'Akun tokomu dibekukan karena masa aktif sudah habis lebih dari 3 hari. Bayar Pro Rp49.000/bulan di halaman Langganan untuk mengaktifkan lagi. Datamu tetap tersimpan.',
+            ])->withInput();
+        }
+
+        // Moderasi admin (1 Des 2026): toko diblokir juga tidak bisa
+        // checkout Kasir — alasannya pelanggaran, bukan telat bayar.
+        if ($store && $store->isDiblokir()) {
+            return back()->withErrors([
+                'toko' => 'Akun tokomu diblokir oleh admin: ' . ($store->alasan_blokir ?? 'pelanggaran ketentuan') . '. Datamu tetap tersimpan. Hubungi kami di suwito.officialmail@gmail.com bila ada yang perlu dijelaskan.',
             ])->withInput();
         }
 

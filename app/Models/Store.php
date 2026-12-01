@@ -13,6 +13,8 @@ class Store extends Model
     public const STATUS_AKTIF = 'aktif';
     public const STATUS_TELAT = 'telat';
     public const STATUS_DIBEKUKAN = 'dibekukan';
+    /** Moderasi admin (1 Des 2026): diblokir karena pelanggaran, bukan telat bayar. */
+    public const STATUS_DIBLOKIR = 'diblokir';
 
     public const PLAN_TRIAL = 'trial';
     public const PLAN_PRO = 'pro';
@@ -111,7 +113,7 @@ class Store extends Model
         }
     }
 
-    protected $fillable = ['nama', 'telepon', 'owner_id', 'status', 'plan', 'trial_ends_at'];
+    protected $fillable = ['nama', 'telepon', 'owner_id', 'status', 'plan', 'trial_ends_at', 'alasan_blokir', 'status_sebelum_blokir'];
 
     protected $attributes = ['status' => self::STATUS_TRIAL, 'plan' => self::PLAN_TRIAL];
 
@@ -139,6 +141,9 @@ class Store extends Model
     public function isAktif(): bool { return in_array($this->status, [self::STATUS_TRIAL, self::STATUS_AKTIF], true); }
 
     public function isDibekukan(): bool { return $this->status === self::STATUS_DIBEKUKAN; }
+
+    /** Moderasi admin (1 Des 2026): diblokir karena pelanggaran. */
+    public function isDiblokir(): bool { return $this->status === self::STATUS_DIBLOKIR; }
 
     /** Sisa hari trial; null bila bukan trial atau tidak ada tanggal akhir. */
     public function trialDaysLeft(): ?int
@@ -190,12 +195,14 @@ class Store extends Model
         return $sisa === null ? 0 : max(0, -$sisa);
     }
 
-    /** Level pengingat untuk banner dashboard: h3, h1, habis, telat, dibekukan, atau null. */
+    /** Level pengingat untuk banner dashboard: h3, h1, habis, telat, dibekukan, diblokir, atau null. */
     public function infoLangganan(): array
     {
         $sisa = $this->sisaHari();
         $level = null;
-        if ($this->isDibekukan()) {
+        if ($this->isDiblokir()) {
+            $level = 'diblokir';
+        } elseif ($this->isDibekukan()) {
             $level = 'dibekukan';
         } elseif ($sisa !== null) {
             $level = match (true) {
@@ -207,6 +214,6 @@ class Store extends Model
             };
         }
 
-        return ['sisa_hari' => $sisa, 'hari_telat' => $this->hariTelat(), 'level' => $level];
+        return ['sisa_hari' => $sisa, 'hari_telat' => $this->hariTelat(), 'level' => $level, 'alasan' => $this->alasan_blokir];
     }
 }

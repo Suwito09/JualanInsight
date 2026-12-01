@@ -26,8 +26,12 @@
             <strong>Masa aktif sudah habis {{ $langganan['hari_telat'] }} hari.</strong> Akun dibekukan dalam {{ 3 - $langganan['hari_telat'] }} hari. Upgrade ke Pro sekarang.
         @elseif($langganan['level'] === 'dibekukan')
             <strong>Akun dibekukan.</strong> Kamu masih bisa melihat data, tapi tidak bisa tambah transaksi. Bayar Pro untuk mengaktifkan lagi.
+        @elseif($langganan['level'] === 'diblokir')
+            <strong>Akun diblokir oleh admin.</strong> Alasan: {{ $langganan['alasan'] ?? 'pelanggaran ketentuan' }}. Kamu masih bisa melihat data, tapi tidak bisa tambah transaksi, memakai Kasir, atau mengubah produk.
         @endif
+        @if($langganan['level'] !== 'diblokir')
         <a href="{{ route('langganan.index') }}">Buka halaman Langganan</a>
+        @endif
     </div>
 @endif
 

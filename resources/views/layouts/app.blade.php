@@ -31,6 +31,7 @@
                 @endif
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}">Admin</a>
+                    <a href="{{ route('admin.toko') }}">Toko</a>
                 @endif
                 <span class="nama">{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
                 <form class="inline" method="POST" action="{{ route('logout') }}">@csrf

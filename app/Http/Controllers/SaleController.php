@@ -86,6 +86,14 @@ class SaleController extends Controller
             ])->withInput();
         }
 
+        // Moderasi admin (1 Des 2026): toko diblokir juga tidak bisa tambah
+        // transaksi — sama seperti dibekukan, tapi alasannya pelanggaran.
+        if ($store && $store->isDiblokir()) {
+            return back()->withErrors([
+                'toko' => 'Akun tokomu diblokir oleh admin: ' . ($store->alasan_blokir ?? 'pelanggaran ketentuan') . '. Datamu tetap tersimpan. Hubungi kami di suwito.officialmail@gmail.com bila ada yang perlu dijelaskan.',
+            ])->withInput();
+        }
+
         // Hari 1-2 SaaS: tidak boleh menjual produk toko lain.
         if ($product->store_id !== $request->user()->store_id) {
             AuditLog::record($request->user(), 'akses_ditolak', "Mencoba menjual produk {$product->nama} milik toko lain.", $product->store_id);
