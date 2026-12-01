@@ -161,11 +161,14 @@ bisa ditindak dari dashboard admin, tanpa harus utak-atik database.
   sampai pemilik memakai tautan itu; yang langsung berhenti adalah
   penjualan, lewat Blokir. Audit `reset_kata_sandi_pemilik`.
 - **Hapus toko**: permanen, dengan konfirmasi. Produk & penjualan ikut
-  terhapus (cascade), langganan ikut terhapus, pemilik jadi tanpa toko
-  (`store_id` null). Audit `hapus_toko` dicatat tanpa `store_id` (baris
-  audit ikut kehilangan kaitan toko saat toko dihapus) — nama toko
-  ditulis di detail supaya jejaknya tetap bisa dibaca. Toko milik admin
-  tidak bisa dihapus dari sini.
+  terhapus (cascade), langganan ikut terhapus, DAN akun pemilik ikut
+  dihapus — hapus toko = hapus akun (keputusan bos 1 Des 2026: akun
+  yang tokonya dihapus tidak boleh bisa login lagi). Token atur ulang
+  kata sandi si pemilik ikut dibersihkan. Jejak audit tetap tersimpan:
+  baris audit milik pemilik jadi tanpa `user_id` (nullOnDelete), dan
+  audit `hapus_toko` dicatat tanpa `store_id` — nama toko + email
+  pemilik ditulis di detail supaya jejaknya tetap bisa dibaca. Toko
+  milik admin tidak bisa dihapus dari sini.
 - Dashboard admin: kartu "Toko diblokir" di metrik status; toko diblokir
   tidak dihitung sebagai "mau churn".
 - Tes: `AdminModerasiTest` (9 tes) — akses admin saja, blokir +

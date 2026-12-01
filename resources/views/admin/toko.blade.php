@@ -2,7 +2,7 @@
 
 @section('content')
 <h1>Kelola Toko</h1>
-<p class="meta">Moderasi toko: blokir toko yang melanggar ketentuan, kirim tautan atur ulang kata sandi ke pemiliknya, atau hapus toko beserta seluruh datanya.</p>
+<p class="meta">Moderasi toko: blokir toko yang melanggar ketentuan, kirim tautan atur ulang kata sandi ke pemiliknya, atau hapus toko beserta akun pemiliknya.</p>
 <p><a class="btn ghost kecil" href="{{ route('admin.dashboard') }}">← Kembali ke Admin</a></p>
 
 @if($tokos->isEmpty())
@@ -37,7 +37,7 @@
                         @csrf
                         <button type="submit" class="btn kecil">Reset kata sandi</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.toko.hapus', $toko) }}" style="display:inline" onsubmit="return confirm('Hapus toko {{ $toko->nama }} beserta semua produk, transaksi, dan langganannya? Tindakan ini tidak bisa dibatalkan.')">
+                    <form method="POST" action="{{ route('admin.toko.hapus', $toko) }}" style="display:inline" onsubmit="return confirm('Hapus toko {{ $toko->nama }} beserta semua produk, transaksi, dan langganannya, DAN hapus juga akun pemiliknya ({{ $toko->owner?->email ?? 'pemilik' }})? Pemilik tidak akan bisa login lagi. Tindakan ini tidak bisa dibatalkan.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn kecil">Hapus</button>

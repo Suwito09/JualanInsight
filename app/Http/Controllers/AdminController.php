@@ -10,6 +10,7 @@ use App\Models\Store;
 use App\Models\User;
 use App\Services\MetrikBisnis;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 
@@ -112,11 +113,12 @@ class AdminController extends Controller
     }
 
     /**
-     * Hapus toko permanen: produk & penjualan ikut terhapus (cascade),
-     * langganan ikut terhapus, pemilik jadi tanpa toko (store_id null).
-     * Audit dicatat tanpa store_id — baris audit itu ikut kehilangan
-     * kaitan toko saat toko dihapus, jadi nama toko ditulis di detail
-     * supaya jejaknya tetap bisa dibaca.
+     * Hapus toko permanen BESERTA akun pemiliknya: produk & penjualan ikut
+     * terhapus (cascade), langganan ikut terhapus, akun pemilik dihapus
+     * (akun admin tidak pernah dihapus dari sini). Token atur ulang kata
+     * sandi si pemilik ikut dibersihkan. Jejak audit tetap tersimpan —
+     * baris audit milik pemilik jadi tanpa user_id (nullOnDelete), jadi
+     * riwayatnya tetap bisa dibaca tanpa nama pemilik.
      */
     public function hapusToko(Request $request, Store $store)
     {
@@ -125,9 +127,17 @@ class AdminController extends Controller
         }
         $nama = $store->nama;
         $id = $store->id;
+        $owner = $store->owner;
+        $emailPemilik = $owner?->email;
         $store->delete();
-        AuditLog::record($request->user(), 'hapus_toko', "Toko {$nama} (id {$id}) dihapus oleh admin beserta semua produk, transaksi, dan langganannya.");
+        if ($owner && ! $owner->isAdmin()) {
+            $owner->delete();
+        }
+        if ($emailPemilik) {
+            DB::table('password_reset_tokens')->where('email', $emailPemilik)->delete();
+        }
+        AuditLog::record($request->user(), 'hapus_toko', "Toko {$nama} (id {$id}) dihapus oleh admin beserta semua produk, transaksi, dan langganannya. Akun pemilik" . ($emailPemilik ? " ({$emailPemilik})" : '') . ' ikut dihapus.');
 
-        return back()->with('sukses', "Toko {$nama} dihapus.");
+        return back()->with('sukses', "Toko {$nama} beserta akun pemiliknya dihapus.");
     }
 }

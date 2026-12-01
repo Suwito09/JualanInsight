@@ -11,6 +11,8 @@ use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -189,7 +191,7 @@ class AdminModerasiTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['aksi' => 'reset_kata_sandi_pemilik', 'store_id' => $store->id]);
     }
 
-    public function test_admin_menghapus_toko_beserta_datanya(): void
+    public function test_admin_menghapus_toko_beserta_akun_pemiliknya(): void
     {
         $admin = $this->buatAdmin();
         $store = $this->buatToko('Warung Hapus');
@@ -209,7 +211,17 @@ class AdminModerasiTest extends TestCase
             'status' => 'lunas',
             'gross_amount' => 49000,
         ]);
-        $ownerId = $store->owner_id;
+        $owner = $store->owner;
+        $ownerId = $owner->id;
+        $ownerEmail = $owner->email;
+
+        // Jejak audit si pemilik sebelum dihapus + token reset yang masih aktif.
+        AuditLog::record($owner, 'login', 'Pemilik login sebelum toko dihapus.');
+        DB::table('password_reset_tokens')->insert([
+            'email' => $ownerEmail,
+            'token' => Hash::make('token-rahasia'),
+            'created_at' => now(),
+        ]);
 
         $this->actingAs($admin)
             ->delete(route('admin.toko.hapus', $store))
@@ -220,12 +232,14 @@ class AdminModerasiTest extends TestCase
         $this->assertDatabaseMissing('products', ['id' => $produk->id]);
         $this->assertDatabaseMissing('sales', ['product_id' => $produk->id]);
         $this->assertDatabaseMissing('subscriptions', ['store_id' => $store->id]);
-        $this->assertNull(User::find($ownerId)->store_id);
+        $this->assertDatabaseMissing('users', ['id' => $ownerId]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $ownerEmail]);
         $this->assertDatabaseHas('audit_logs', ['aksi' => 'hapus_toko']);
-        $this->assertStringContainsString(
-            'Warung Hapus',
-            AuditLog::where('aksi', 'hapus_toko')->firstOrFail()->detail
-        );
+        $detail = AuditLog::where('aksi', 'hapus_toko')->firstOrFail()->detail;
+        $this->assertStringContainsString('Warung Hapus', $detail);
+        $this->assertStringContainsString($ownerEmail, $detail);
+        // Jejak audit si pemilik tetap tersimpan, hanya tanpa user_id.
+        $this->assertDatabaseHas('audit_logs', ['aksi' => 'login', 'user_id' => null]);
     }
 
     public function test_admin_tidak_bisa_menghapus_toko_milik_admin(): void
